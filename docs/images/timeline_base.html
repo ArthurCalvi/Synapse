@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Adoption Timeline - Base</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #download-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            color: #000;
+            border: 1px solid #000;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 1000;
+            font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            transition: all 0.2s ease;
+        }
+        #download-btn:hover {
+            background: #000;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <button id="download-btn" onclick="downloadPNG()">Download PNG</button>
+    
+    <svg id="chart" width="1200" height="600" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg">
+        <!-- Main chart -->
+        <g transform="translate(120, 80)">
+            
+            <!-- Axes -->
+            <line x1="0" y1="0" x2="0" y2="400" stroke="#333" stroke-width="2" />
+            <line x1="0" y1="400" x2="1000" y2="400" stroke="#333" stroke-width="2" />
+            
+            <!-- Y-axis labels -->
+            <text x="-20" y="5" text-anchor="end" fill="#666" font-size="14" font-weight="400">500M</text>
+            <text x="-20" y="205" text-anchor="end" fill="#666" font-size="14" font-weight="400">250M</text>
+            <text x="-20" y="405" text-anchor="end" fill="#666" font-size="14" font-weight="400">0</text>
+            
+            <!-- Y-axis title -->
+            <text x="-70" y="200" text-anchor="middle" fill="#333" font-size="16" font-weight="500" transform="rotate(-90 -70 200)">
+                Computers in Use
+            </text>
+            
+            <!-- The curve - showing dramatic change but not explaining why -->
+            <!-- Before inflection: nearly flat -->
+            <path d="M 0,398 L 100,397 L 200,396 L 300,394 L 400,390" 
+                  fill="none" stroke="#666" stroke-width="3" />
+            
+            <!-- After inflection: exponential -->
+            <path d="M 400,390 Q 600,300 800,100 Q 920,40 1000,20" 
+                  fill="none" stroke="#333" stroke-width="4" />
+            
+            <!-- X-axis labels -->
+            <text x="0" y="430" text-anchor="middle" fill="#666" font-size="14" font-weight="400">1970</text>
+            <text x="200" y="430" text-anchor="middle" fill="#666" font-size="14" font-weight="400">1977</text>
+            <text x="400" y="430" text-anchor="middle" fill="#666" font-size="14" font-weight="400">1984</text>
+            <text x="600" y="430" text-anchor="middle" fill="#666" font-size="14" font-weight="400">1990</text>
+            <text x="800" y="430" text-anchor="middle" fill="#666" font-size="14" font-weight="400">1995</text>
+            <text x="1000" y="430" text-anchor="middle" fill="#666" font-size="14" font-weight="400">2000</text>
+            
+            <!-- X-axis title -->
+            <text x="500" y="470" text-anchor="middle" fill="#333" font-size="16" font-weight="500">
+                Year
+            </text>
+            
+        </g>
+    </svg>
+
+    <script>
+        function downloadPNG() {
+            const svg = document.getElementById('chart');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            const scale = 2;
+            canvas.width = 1200 * scale;
+            canvas.height = 600 * scale;
+            ctx.scale(scale, scale);
+            
+            // Transparent background - no fill needed
+            
+            const svgData = new XMLSerializer().serializeToString(svg);
+            const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+            const svgUrl = URL.createObjectURL(svgBlob);
+            
+            const img = new Image();
+            img.onload = function() {
+                ctx.drawImage(img, 0, 0, 1200, 600);
+                
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'timeline-base.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    URL.revokeObjectURL(svgUrl);
+                }, 'image/png');
+            };
+            img.src = svgUrl;
+        }
+    </script>
+</body>
+</html>

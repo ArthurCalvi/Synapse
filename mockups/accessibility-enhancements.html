@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse - Accessibility Enhanced Project View</title>
+    <link rel="stylesheet" href="css/emotional-design-system.css">
+    <style>
+        /* Focus Management and Accessibility Enhancements */
+        
+        /* Skip Link for Screen Readers */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--primary-blue);
+            color: white;
+            padding: 8px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            z-index: 1000;
+            transition: top 0.2s ease;
+        }
+        
+        .skip-link:focus {
+            top: 6px;
+        }
+        
+        /* Enhanced Focus Styles */
+        *:focus {
+            outline: 2px solid var(--primary-blue);
+            outline-offset: 2px;
+        }
+        
+        /* Remove default outline for mouse users */
+        *:focus:not(:focus-visible) {
+            outline: none;
+        }
+        
+        /* High contrast focus for interactive elements */
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid var(--primary-blue);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.2);
+        }
+        
+        /* Keyboard Navigation Indicators */
+        .keyboard-nav-active *:focus-visible {
+            outline: 3px solid #ff6b35;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 1px rgba(255, 107, 53, 0.3);
+        }
+        
+        /* Screen Reader Only Text */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        /* Live Region for Dynamic Content */
+        .live-region {
+            position: absolute;
+            left: -10000px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+        
+        /* Enhanced Button States */
+        button[aria-pressed="true"] {
+            background: var(--primary-blue-dark);
+            color: white;
+        }
+        
+        button[aria-expanded="true"]:after {
+            content: " (expanded)";
+            font-size: 0;
+        }
+        
+        button[aria-expanded="false"]:after {
+            content: " (collapsed)";
+            font-size: 0;
+        }
+        
+        /* Keyboard Shortcuts Help */
+        .keyboard-help {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--system-background-elevated);
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            max-width: 500px;
+            box-shadow: var(--shadow-2xl);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        
+        .keyboard-help.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .shortcut-list {
+            display: grid;
+            gap: var(--space-3);
+        }
+        
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-2);
+            border-radius: var(--radius-md);
+            background: var(--gray-50);
+        }
+        
+        .shortcut-key {
+            background: var(--gray-200);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.75rem;
+        }
+        
+        /* High Contrast Mode Support */
+        @media (prefers-contrast: high) {
+            .project-card {
+                border: 2px solid var(--gray-800);
+            }
+            
+            .btn {
+                border: 2px solid currentColor;
+            }
+            
+            .sidebar-tab.active {
+                border: 2px solid white;
+            }
+        }
+        
+        /* Reduced Motion Support */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --system-background: #1a1a1a;
+                --system-background-elevated: #2a2a2a;
+                --text-primary: #ffffff;
+                --text-secondary: #a0a0a0;
+                --text-tertiary: #707070;
+                --gray-50: #2a2a2a;
+                --gray-100: #3a3a3a;
+                --gray-200: #4a4a4a;
+                --gray-300: #5a5a5a;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip Navigation Link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Live Region for Screen Reader Announcements -->
+    <div class="live-region" aria-live="polite" aria-atomic="true" id="liveRegion"></div>
+    
+    <!-- Enhanced Navigation with ARIA Labels -->
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+        <div class="flex items-center gap-3">
+            <a href="dashboard-v2.html" 
+               aria-label="Go to dashboard" 
+               style="width: 32px; height: 32px; background: var(--gradient-primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; text-decoration: none;">S</a>
+            
+            <!-- Breadcrumb Navigation -->
+            <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem; margin-left: var(--space-2);">
+                <a href="dashboard-v2.html" style="color: var(--text-secondary); text-decoration: none;">Dashboard</a>
+                <span aria-hidden="true" style="color: var(--text-tertiary);">/</span>
+                <a href="project-landing.html" style="color: var(--text-secondary); text-decoration: none;">Synapse Project</a>
+                <span aria-hidden="true" style="color: var(--text-tertiary);">/</span>
+                <span style="color: var(--text-primary); font-weight: 500;" aria-current="page">Files</span>
+            </nav>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <button class="btn btn-primary btn-sm" 
+                    onclick="openAIPanel()" 
+                    aria-label="Add new document"
+                    aria-describedby="add-doc-help">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 4V20M4 12H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Add Document
+            </button>
+            <div id="add-doc-help" class="sr-only">Opens the AI assistant to help process your document</div>
+            
+            <div class="user-info">
+                <div class="user-name">Arthur Calvi</div>
+                <div class="user-role">Technical Lead</div>
+            </div>
+            <div class="avatar" role="img" aria-label="User avatar for Arthur Calvi">AC</div>
+        </div>
+    </nav>
+    
+    <!-- Main Content Area -->
+    <div class="app-layout">
+        <!-- Enhanced Left Sidebar with ARIA -->
+        <aside class="left-sidebar" 
+               id="leftSidebar" 
+               role="complementary" 
+               aria-label="File navigation and project activity">
+            
+            <div class="sidebar-header">
+                <div class="sidebar-tabs" role="tablist" aria-label="Sidebar content">
+                    <button class="sidebar-tab active" 
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="filesTab"
+                            id="files-tab"
+                            onclick="switchTab('files')">Files</button>
+                    <button class="sidebar-tab" 
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="activityTab"
+                            id="activity-tab"
+                            onclick="switchTab('activity')">Activity</button>
+                </div>
+            </div>
+            
+            <div class="sidebar-content">
+                <!-- Files Tab -->
+                <div id="filesTab" 
+                     role="tabpanel"
+                     aria-labelledby="files-tab"
+                     class="file-tree">
+                    <nav aria-label="File tree" role="navigation">
+                        <ul role="tree" aria-label="Project files">
+                            <li role="treeitem" 
+                                aria-selected="true" 
+                                aria-label="status.md file, currently selected"
+                                class="tree-item">
+                                <div class="tree-item-content selected" 
+                                     draggable="true"
+                                     tabindex="0"
+                                     aria-describedby="status-desc">
+                                    <svg class="tree-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                    <span>status.md</span>
+                                </div>
+                                <div id="status-desc" class="sr-only">Project status document, last modified today</div>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                
+                <!-- Activity Tab -->
+                <div id="activityTab" 
+                     role="tabpanel"
+                     aria-labelledby="activity-tab"
+                     class="activity-list" 
+                     style="display: none;">
+                    <!-- Activity content with proper ARIA labels -->
+                </div>
+            </div>
+            
+            <button class="collapse-button" 
+                    onclick="toggleLeftSidebar()"
+                    aria-label="Toggle sidebar visibility"
+                    aria-expanded="true"
+                    aria-controls="leftSidebar">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content" id="main-content" role="main">
+            <div class="content-header">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span style="font-size: 0.875rem; color: var(--text-secondary);">Synapse</span>
+                        <span style="color: var(--text-tertiary);" aria-hidden="true">/</span>
+                        <span style="font-size: 0.875rem; font-weight: 500;">status.md</span>
+                    </div>
+                    <div class="flex gap-2" role="toolbar" aria-label="Document actions">
+                        <button class="btn btn-secondary btn-sm" 
+                                onclick="toggleDiffMode()"
+                                aria-label="Toggle preview mode"
+                                aria-pressed="false"
+                                id="preview-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M9 11L12 14L22 4" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            Preview Mode
+                        </button>
+                        <button class="btn btn-secondary btn-sm" aria-label="Edit document">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M11 4H4C3 4 2 5 2 6V20C2 21 3 22 4 22H18C19 22 20 21 20 20V13" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            Edit
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Document content with proper heading hierarchy -->
+            <div class="content-body">
+                <article class="document-content" id="documentContent">
+                    <h1>Synapse Project Status</h1>
+                    
+                    <section>
+                        <h2>Vision</h2>
+                        <p>Synapse provides AI-powered project intelligence for technical teams, eliminating the "human context router" role that technical leaders often play. It transforms any document into living GitHub documentation, maintaining a single source of truth that keeps teams aligned.</p>
+                    </section>
+                    
+                    <section>
+                        <h2>Current State</h2>
+                        <ul>
+                            <li>Enhanced UI with collapsible panels and integrated chat</li>
+                            <li>Diff preview mode with line-by-line acceptance</li>
+                            <li>Drag and drop file context management</li>
+                            <li>Smooth animations and micro-interactions</li>
+                        </ul>
+                    </section>
+                    
+                    <section>
+                        <h2>Active Tasks</h2>
+                        <ul>
+                            <li>✅ Create narrow collapsible sidebar</li>
+                            <li>✅ Build AI assistant panel with chat</li>
+                            <li>🔄 Implement quiz in chat panel</li>
+                            <li>⏳ Add diff preview with line acceptance</li>
+                        </ul>
+                    </section>
+                </article>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Keyboard Shortcuts Help Modal -->
+    <div class="keyboard-help" id="keyboardHelp" role="dialog" aria-labelledby="keyboard-help-title" aria-modal="true">
+        <h3 id="keyboard-help-title">Keyboard Shortcuts</h3>
+        <div class="shortcut-list">
+            <div class="shortcut-item">
+                <span>Toggle sidebar</span>
+                <kbd class="shortcut-key">⌘ + B</kbd>
+            </div>
+            <div class="shortcut-item">
+                <span>Open AI assistant</span>
+                <kbd class="shortcut-key">⌘ + K</kbd>
+            </div>
+            <div class="shortcut-item">
+                <span>Toggle preview mode</span>
+                <kbd class="shortcut-key">⌘ + P</kbd>
+            </div>
+            <div class="shortcut-item">
+                <span>Focus search</span>
+                <kbd class="shortcut-key">⌘ + F</kbd>
+            </div>
+            <div class="shortcut-item">
+                <span>Show this help</span>
+                <kbd class="shortcut-key">⌘ + ?</kbd>
+            </div>
+        </div>
+        <button onclick="hideKeyboardHelp()" class="btn btn-primary" style="margin-top: var(--space-4);">Close</button>
+    </div>
+    
+    <script>
+        // Accessibility JavaScript
+        let keyboardNavActive = false;
+        
+        // Detect keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                keyboardNavActive = true;
+                document.body.classList.add('keyboard-nav-active');
+            }
+        });
+        
+        document.addEventListener('mousedown', function() {
+            keyboardNavActive = false;
+            document.body.classList.remove('keyboard-nav-active');
+        });
+        
+        // Announce changes to screen readers
+        function announceToScreenReader(message) {
+            const liveRegion = document.getElementById('liveRegion');
+            liveRegion.textContent = message;
+            setTimeout(() => {
+                liveRegion.textContent = '';
+            }, 1000);
+        }
+        
+        // Enhanced sidebar toggle with accessibility
+        function toggleLeftSidebar() {
+            const sidebar = document.getElementById('leftSidebar');
+            const button = document.querySelector('.collapse-button');
+            const isCollapsed = sidebar.classList.toggle('collapsed');
+            
+            button.setAttribute('aria-expanded', !isCollapsed);
+            announceToScreenReader(isCollapsed ? 'Sidebar collapsed' : 'Sidebar expanded');
+        }
+        
+        // Enhanced tab switching with ARIA
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.sidebar-tab');
+            const filesTab = document.getElementById('filesTab');
+            const activityTab = document.getElementById('activityTab');
+            
+            tabs.forEach(t => {
+                t.setAttribute('aria-selected', 'false');
+                t.classList.remove('active');
+            });
+            
+            if (tab === 'files') {
+                tabs[0].setAttribute('aria-selected', 'true');
+                tabs[0].classList.add('active');
+                filesTab.style.display = 'block';
+                activityTab.style.display = 'none';
+                announceToScreenReader('Files tab selected');
+            } else {
+                tabs[1].setAttribute('aria-selected', 'true');
+                tabs[1].classList.add('active');
+                filesTab.style.display = 'none';
+                activityTab.style.display = 'block';
+                announceToScreenReader('Activity tab selected');
+            }
+        }
+        
+        // Enhanced diff mode toggle with ARIA
+        function toggleDiffMode() {
+            const normalContent = document.getElementById('documentContent');
+            const button = document.getElementById('preview-btn');
+            const isPressed = button.getAttribute('aria-pressed') === 'true';
+            
+            button.setAttribute('aria-pressed', !isPressed);
+            announceToScreenReader(isPressed ? 'Preview mode disabled' : 'Preview mode enabled');
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.metaKey || event.ctrlKey) {
+                switch(event.key) {
+                    case 'b':
+                        event.preventDefault();
+                        toggleLeftSidebar();
+                        break;
+                    case 'k':
+                        event.preventDefault();
+                        openAIPanel();
+                        break;
+                    case 'p':
+                        event.preventDefault();
+                        toggleDiffMode();
+                        break;
+                    case '?':
+                        event.preventDefault();
+                        showKeyboardHelp();
+                        break;
+                }
+            }
+            
+            if (event.key === 'Escape') {
+                hideKeyboardHelp();
+            }
+        });
+        
+        function showKeyboardHelp() {
+            const help = document.getElementById('keyboardHelp');
+            help.classList.add('show');
+            help.focus();
+        }
+        
+        function hideKeyboardHelp() {
+            const help = document.getElementById('keyboardHelp');
+            help.classList.remove('show');
+        }
+        
+        // Initialize accessibility features
+        document.addEventListener('DOMContentLoaded', function() {
+            announceToScreenReader('Project view loaded');
+        });
+    </script>
+</body>
+</html>
