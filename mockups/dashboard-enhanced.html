@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Synapse - Dashboard</title>
+    <link rel="stylesheet" href="css/rams-ive-design-system.css">
+    <style>
+        /* Rams-Ive Inspired Design System (light defaults only; dark handled by linked CSS) */
+        @media (prefers-color-scheme: light) {
+        :root {
+            /* Minimal color palette - intentionally restricted */
+            --background: #fdfdfd;
+            --surface: #ffffff;
+            --surface-hover: #f8f9fa;
+            --border: #e5e7eb;
+            --border-subtle: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --accent: #3b82f6;
+            --accent-light: #eff6ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            /* Typography scale - optimized for scanning */
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            
+            /* Spacing scale - based on 8px grid */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-12: 3rem;
+            --space-16: 4rem;
+            
+            /* Functional spacing */
+            --content-padding: var(--space-6);
+            --card-padding: var(--space-6);
+            --section-gap: var(--space-8);
+            
+            /* Precise measurements */
+            --border-width: 1px;
+            --border-radius: 8px;
+            --border-radius-lg: 12px;
+            
+            /* Animation - fast and precise */
+            --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Timeline layout */
+            --timeline-info-width: 180px;
+        }
+        }
+        
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* Accessibility */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--accent);
+            color: white;
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            z-index: 1000;
+            transition: top var(--transition);
+        }
+        
+        .skip-link:focus {
+            top: 6px;
+        }
+        
+        /* Improved focus indicators */
+        .btn:focus-visible,
+        .project-card:focus-visible,
+        .view-toggle button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px var(--accent-light);
+        }
+        
+        /* Screen reader only */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+            font-size: var(--text-base);
+            line-height: 1.5;
+            color: var(--text-primary);
+            background: var(--background);
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Navigation - minimal and functional */
+        .nav {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--content-padding);
+            background: var(--surface);
+            border-bottom: var(--border-width) solid var(--border);
+        }
+        
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+        
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+        
+        .brand-mark {
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: var(--text-xs);
+            text-decoration: none;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+        
+        .breadcrumb a {
+            color: inherit;
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            color: var(--text-primary);
+        }
+        
+        .breadcrumb-separator {
+            color: var(--text-tertiary);
+        }
+        
+        /* Button system - minimal and clear */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-4);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            border: var(--border-width) solid transparent;
+            border-radius: var(--border-radius);
+            background: transparent;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            border-color: var(--border);
+            background: var(--surface);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+        }
+        
+        .btn-ghost:hover {
+            background: var(--surface-hover);
+        }
+        
+        /* Main layout - content-first */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--section-gap) var(--content-padding);
+        }
+        
+        /* Header section - clear and minimal */
+        .header {
+            margin-bottom: var(--section-gap);
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+        }
+        
+        .header-title {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: var(--text-base);
+        }
+        
+        /* Projects grid - scannable layout */
+        .projects-section {
+            margin-bottom: var(--section-gap);
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-6);
+        }
+        
+        .section-title {
+            font-size: var(--text-lg);
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .view-toggle {
+            display: flex;
+            background: var(--surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        
+        .view-toggle button {
+            padding: var(--space-2) var(--space-3);
+            border: none;
+            background: transparent;
+            font-size: var(--text-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .view-toggle button.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: var(--space-6);
+        }
+        
+        /* Project cards - information hierarchy */
+        .project-card {
+            background: var(--surface);
+            border: var(--border-width) solid var(--border-subtle);
+            border-radius: var(--border-radius-lg);
+            padding: var(--card-padding);
+            transition: all var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .project-card:hover {
+            border-color: var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .project-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+        }
+        
+        .project-info {
+            flex: 1;
+        }
+        
+        .project-title {
+            font-size: var(--text-lg);
+            font-weight: 500;
+            margin-bottom: var(--space-1);
+            color: var(--text-primary);
+        }
+        
+        .project-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+        
+        .status-dot.warning { background: var(--warning); }
+        .status-dot.danger { background: var(--danger); }
+        
+        .status-text {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+        
+        .project-meta {
+            display: flex;
+            gap: var(--space-4);
+            margin-bottom: var(--space-4);
+        }
+        
+        .meta-item {
+            text-align: center;
+        }
+        
+        .meta-value {
+            display: block;
+            font-weight: 500;
+            font-size: var(--text-base);
+            color: var(--text-primary);
+        }
+        
+        .meta-label {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .project-description {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+            line-height: 1.5;
+            margin-bottom: var(--space-4);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .project-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: var(--space-4);
+            border-top: var(--border-width) solid var(--border-subtle);
+        }
+        
+        .next-action {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+        
+        .team-avatars {
+            display: flex;
+            gap: var(--space-1);
+        }
+        
+        .avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+            font-weight: 500;
+            border: 2px solid var(--surface);
+        }
+        
+        /* Add project card */
+        .add-project {
+            border: 2px dashed var(--border);
+            background: var(--background);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 200px;
+        }
+        
+        .add-project:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        
+        .add-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: var(--space-3);
+        }
+        
+        .add-title {
+            font-weight: 500;
+            margin-bottom: var(--space-1);
+        }
+        
+        .add-subtitle {
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+        
+        /* Timeline view - clean data visualization */
+        /* Timeline View - Integrated */
+        .timeline-view {
+            display: none;
+        }
+        
+        .timeline-view.active {
+            display: block;
+        }
+        
+        .timeline-container {
+            background: var(--surface);
+            border: var(--border-width) solid var(--border-subtle);
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--section-gap);
+        }
+        
+        .timeline-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-6);
+        }
+        
+        .timeline-title {
+            font-size: var(--text-lg);
+            font-weight: 500;
+        }
+        
+        .timeline-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--space-6);
+        }
+        
+        .timeline-legend {
+            display: flex;
+            gap: var(--space-4);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+        
+        .timeline-scale-toggle {
+            display: flex;
+            background: var(--surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+        
+        .timeline-scale-btn {
+            padding: var(--space-2) var(--space-3);
+            border: none;
+            background: transparent;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+        }
+        
+        .timeline-scale-btn:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+        
+        .timeline-scale-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .timeline-scale-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        /* Unified Timeline */
+        .unified-timeline {
+            position: relative;
+            margin-top: var(--space-6);
+        }
+
+        /* Aggregate (sum) workload line within the main timeline */
+        .aggregate-workload { margin-left: calc(var(--timeline-info-width) + var(--space-3)); margin-right: var(--space-3); height: 40px; }
+        .aggregate-workload-svg { width: 100%; height: 100%; }
+        
+        .timeline-axis {
+            display: grid;
+            grid-template-columns: repeat(var(--columns, 4), 1fr);
+            gap: 0;
+            margin-left: calc(var(--timeline-info-width) + var(--space-3));
+            margin-right: var(--space-3);
+            margin-bottom: var(--space-3);
+            color: var(--text-tertiary);
+            font-size: var(--text-xs);
+            text-transform: uppercase;
+            text-align: center;
+        }
+        
+        .timeline-projects {
+            position: relative;
+        }
+        
+        .project-timeline-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--space-4);
+            padding: var(--space-3);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .project-timeline-row:hover {
+            background: var(--surface-hover);
+        }
+        
+        .project-timeline-info {
+            width: var(--timeline-info-width);
+            flex-shrink: 0;
+        }
+        
+        .project-timeline-name {
+            font-weight: 500;
+            margin-bottom: var(--space-1);
+        }
+        
+        .project-timeline-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+        
+        .project-timeline-bar {
+            flex: 1;
+            min-height: 32px;
+            position: relative;
+            background: var(--background);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: repeat(var(--columns, 4), 1fr);
+            grid-template-rows: repeat(var(--lanes, 1), 28px) 16px; /* last row reserved for workload line */
+            gap: 2px;
+            padding: 2px;
+        }
+
+        /* Vertical grid aligned to the bars and axis */
+        .timeline-grid {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: calc(var(--timeline-info-width) + var(--space-3));
+            right: var(--space-3);
+            display: grid;
+            grid-template-columns: repeat(var(--columns, 4), 1fr);
+            pointer-events: none;
+        }
+
+        .timeline-grid .col {
+            border-left: 1px solid var(--border-subtle);
+        }
+
+        .timeline-grid .col:last-child {
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        /* Task segments per project */
+        .task-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: 0 var(--space-2);
+            border-radius: 6px;
+            color: #ffffff;
+            min-width: 0;
+        }
+
+        .task-segment.success { background: var(--success); }
+        .task-segment.warning { background: var(--warning); color: #111827; }
+        .task-segment.danger { background: var(--danger); }
+
+        .task-label {
+            font-size: var(--text-xs);
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .task-assignee {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            background: var(--accent);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            flex-shrink: 0;
+        }
+
+        /* Workload sparkline under each row */
+        .workload-sparkline {
+            grid-column: 1 / -1;
+            grid-row: -1;
+            height: 16px;
+            align-self: end;
+        }
+        .workload-sparkline svg { width: 100%; height: 100%; }
+
+        /* Subtle card hover improvement */
+        .project-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+        
+        .timeline-progress {
+            position: absolute;
+            height: 100%;
+            background: var(--success);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+        
+        .timeline-progress.warning {
+            background: var(--warning);
+        }
+        
+        .timeline-progress.danger {
+            background: var(--danger);
+        }
+        
+        .timeline-milestone {
+            position: absolute;
+            width: 3px;
+            height: 100%;
+            background: var(--border);
+            opacity: 0.3;
+        }
+        
+        .timeline-milestone.completed {
+            background: var(--success);
+            opacity: 1;
+        }
+        
+        .timeline-milestone.current {
+            background: var(--accent);
+            opacity: 1;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Workload Chart */
+        .workload-section {
+            background: var(--surface);
+            border: var(--border-width) solid var(--border-subtle);
+            border-radius: var(--border-radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--section-gap);
+        }
+        
+        .workload-chart {
+            height: 160px;
+            margin-top: var(--space-4);
+            position: relative;
+        }
+        
+        .workload-svg {
+            width: 100%;
+            height: 100%;
+        }
+        .workload-align { margin-left: calc(var(--timeline-info-width) + var(--space-3)); margin-right: var(--space-3); }
+
+        .workload-legend {
+            display: none;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+            margin-top: var(--space-2);
+        }
+        .workload-legend.show { display: flex; margin-bottom: var(--space-4); }
+
+        .workload-legend .legend-item { display: inline-flex; align-items: center; gap: var(--space-2); }
+        .workload-legend .legend-line { width: 20px; height: 3px; border-radius: 2px; background: var(--accent); }
+        
+        /* Modal (simple, accessible) */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal { width: min(640px, 94vw); background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: var(--space-6); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .modal header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+        .modal footer { display: flex; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-4); }
+        .modal .field { display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: var(--space-3); margin: var(--space-2) 0; }
+        .modal input[type="date"], .modal input[type="number"], .modal input[type="text"], .modal textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+        .modal textarea { min-height: 120px; resize: vertical; }
+        .modal .pill { background: var(--surface-hover); border: 1px solid var(--border-subtle); padding: 2px 8px; border-radius: 999px; font-size: var(--text-sm); }
+        .show { display: flex !important; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-4);
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+        <div class="nav-left">
+            <a href="dashboard-enhanced.html" class="brand-mark" aria-label="Synapse Home">S</a>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <span aria-current="page">Projects</span>
+            </nav>
+        </div>
+        
+        <div class="nav-right">
+            <button class="btn btn-primary" aria-label="Create new project">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 4V20M4 12H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                New Project
+            </button>
+            <div class="avatar">AC</div>
+        </div>
+    </nav>
+    
+    <main class="main page-enter" id="main-content">
+        <div class="header">
+            <div class="header-content">
+                <div>
+                    <h1 class="header-title">Projects</h1>
+                    <p class="header-subtitle">AI-powered project intelligence for your team</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="projects-section">
+            <div class="section-header">
+                <h2 class="section-title">Your Projects</h2>
+                <div class="view-toggle" role="group" aria-label="View switcher">
+                    <button class="active" onclick="switchView(this, 'cards')" aria-pressed="true" aria-label="Show cards view">Cards</button>
+                    <button onclick="switchView(this, 'timeline')" aria-pressed="false" aria-label="Show timeline view">Timeline</button>
+                </div>
+            </div>
+            
+            <div class="projects-grid" id="projectsGrid">
+                <a href="project-landing.html" class="project-card" aria-label="Open Synapse project">
+                    <div class="project-header">
+                        <div class="project-info">
+                            <h3 class="project-title">Synapse</h3>
+                            <div class="project-status">
+                                <span class="status-dot" aria-hidden="true"></span>
+                                <span class="status-text">On Track</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="project-meta">
+                        <div class="meta-item">
+                            <span class="meta-value">12h</span>
+                                        <span class="meta-label">This Week</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-value">4</span>
+                            <span class="meta-label">Tasks</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-value">0</span>
+                            <span class="meta-label">Risks</span>
+                        </div>
+                    </div>
+                    
+                    <p class="project-description">
+                        AI-powered project intelligence that transforms documents into living GitHub documentation with seamless team collaboration.
+                    </p>
+                    
+                    <div class="project-footer">
+                        <span class="next-action">Complete auth migration</span>
+                        <div class="team-avatars">
+                            <div class="avatar">AC</div>
+                            <div class="avatar" style="background: #10b981;">SF</div>
+                            <div class="avatar" style="background: #f59e0b;">MK</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="project-landing.html" class="project-card">
+                    <div class="project-header">
+                        <div class="project-info">
+                            <h3 class="project-title">Analytics Pro</h3>
+                            <div class="project-status">
+                                <span class="status-dot warning"></span>
+                                <span class="status-text">At Risk</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="project-meta">
+                        <div class="meta-item">
+                            <span class="meta-value">28h</span>
+                            <span class="meta-label">This Week</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-value">8</span>
+                            <span class="meta-label">Tasks</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-value" style="color: var(--danger);">3</span>
+                            <span class="meta-label">Risks</span>
+                        </div>
+                    </div>
+                    
+                    <p class="project-description">
+                        Real-time analytics dashboard with performance monitoring and user engagement metrics across multiple channels.
+                    </p>
+                    
+                    <div class="project-footer">
+                        <span class="next-action">Review performance issues</span>
+                        <div class="team-avatars">
+                            <div class="avatar">AC</div>
+                            <div class="avatar" style="background: #8b5cf6;">JD</div>
+                            <div class="avatar" style="background: #06b6d4;">LM</div>
+                        </div>
+                    </div>
+                </a>
+                
+                <div class="project-card add-project">
+                    <div class="add-icon">+</div>
+                    <h3 class="add-title">Add Project</h3>
+                    <p class="add-subtitle">Connect a GitHub repository</p>
+                </div>
+            </div>
+            
+            <div class="timeline-view" id="timelineView">
+                <!-- Timeline Container -->
+                <div class="timeline-container" id="timeline">
+                    <div class="timeline-header">
+                        <h3 class="timeline-title">Project Timeline</h3>
+                        <div class="timeline-controls">
+                            <div class="timeline-legend">
+                                <div class="legend-item">
+                                    <div class="legend-dot" style="background: var(--success);"></div>
+                                    <span>On Track</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-dot" style="background: var(--warning);"></div>
+                                    <span>At Risk</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-dot" style="background: var(--danger);"></div>
+                                    <span>Overdue</span>
+                                </div>
+                            </div>
+                            <div class="timeline-scale-toggle" role="group" aria-label="Timeline scale">
+                                <button class="timeline-scale-btn active" onclick="switchTimelineScale(this, '1M')" data-scale="1M" aria-pressed="true" aria-label="View 1 month timeline">1M</button>
+                                <button class="timeline-scale-btn" onclick="switchTimelineScale(this, '3M')" data-scale="3M" aria-pressed="false" aria-label="View 3 months timeline">3M</button>
+                                <button class="timeline-scale-btn" onclick="switchTimelineScale(this, '6M')" data-scale="6M" aria-pressed="false" aria-label="View 6 months timeline">6M</button>
+                                <button class="timeline-scale-btn" onclick="switchTimelineScale(this, '1Y')" data-scale="1Y" aria-pressed="false" aria-label="View 1 year timeline">1Y</button>
+                            </div>
+                            <div class="view-toggle" role="group" aria-label="Task grouping" style="margin-left: var(--space-6);">
+                                <button class="active" onclick="switchTaskGrouping(this, 'project')" aria-pressed="true">Per Project</button>
+                                <button onclick="switchTaskGrouping(this, 'member')" aria-pressed="false">Per Member</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Unified Timeline -->
+                    <div class="unified-timeline">
+                        <div class="timeline-axis" id="timelineAxis"></div>
+                        <div class="timeline-grid" id="timelineGrid"></div>
+                        <div class="aggregate-workload"><svg id="aggregateWorkloadSvg" class="aggregate-workload-svg" viewBox="0 0 400 40"></svg></div>
+                        
+                        <div class="timeline-projects" id="timelineProjects"></div>
+                                </div>
+                            </div>
+                            
+                <!-- Planning Inputs (mock) -->
+                <div class="timeline-container" style="margin-top: var(--space-6);">
+                    <div class="timeline-header">
+                        <h3 class="timeline-title">Planning Inputs</h3>
+                                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: var(--space-4);">
+                        <div style="border: 1px solid var(--border-subtle); border-radius: 8px; padding: var(--space-4);">
+                            <div style="display:flex; align-items:center; justify-content: space-between; margin-bottom: var(--space-2);">
+                                <div style="font-weight: 500;">Member Capacity by Week (days/week)</div>
+                                <span class="pill">Matches current scale</span>
+                                </div>
+                            <div id="memberCapacityGrid" style="overflow:auto;">
+                                <!-- JS will render a table of members x weeks with number inputs -->
+                                </div>
+                            </div>
+                        <div style="border: 1px solid var(--border-subtle); border-radius: 8px; padding: var(--space-4);">
+                            <div style="display:flex; align-items:center; justify-content: space-between; margin-bottom: var(--space-2);">
+                                <div style="font-weight: 500;">Project Target Allocation by Week (% of team)</div>
+                                <span class="pill">Planning guardrails</span>
+                                    </div>
+                            <div id="projectCapacityGrid" style="overflow:auto;">
+                                <!-- JS will render a table of projects x weeks with percent inputs -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Task Editor Modal -->
+                <div id="taskEditorModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="taskEditorTitle">
+                    <div class="modal">
+                        <header>
+                            <h3 id="taskEditorTitle">Edit Task</h3>
+                            <button class="btn btn-ghost" onclick="closeModal('taskEditorModal')">Close</button>
+                        </header>
+                        <div class="field"><label>Task ID</label><input id="editTaskId" type="text" readonly></div>
+                        <div class="field"><label>Title</label><input id="editTaskTitle" type="text"></div>
+                        <div class="field"><label>Owner (@user)</label><input id="editTaskOwner" type="text"></div>
+                        <div class="field"><label>Due date</label><input id="editTaskDue" type="date"></div>
+                        <div class="field"><label>MD (days)</label><input id="editTaskMD" type="number" min="0" step="1"></div>
+                        <div class="field"><label>Status</label><input id="editTaskStatus" type="text" value="In progress"></div>
+                        <div class="field"><label>PRD anchor</label><input id="editTaskPrd" type="text" placeholder="#functional-requirements"></div>
+                        <footer>
+                            <button class="btn btn-secondary" onclick="saveTaskEdits()">Save (mock)</button>
+                            <button class="btn" onclick="closeModal('taskEditorModal')">Cancel</button>
+                        </footer>
+                        </div>
+                    </div>
+                    
+                <!-- Markdown Editor Modal -->
+                <div id="mdEditorModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mdEditorTitle">
+                    <div class="modal">
+                        <header>
+                            <h3 id="mdEditorTitle">status.md (Tasks Section)</h3>
+                            <button class="btn btn-ghost" onclick="closeModal('mdEditorModal')">Close</button>
+                        </header>
+                        <div class="field" style="grid-template-columns: 1fr;">
+                            <textarea id="mdEditorArea" spellcheck="false"></textarea>
+                        </div>
+                        <footer>
+                            <button class="btn btn-secondary" onclick="applyMarkdownEdits()">Apply (mock)</button>
+                            <button class="btn" onclick="closeModal('mdEditorModal')">Close</button>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // ----- Timeline data model -----
+        const timelineData = {
+            '1M': {
+                columns: 4,
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                daysPerColumn: 5,
+                projects: [
+                    {
+                        name: 'Synapse', overall: 'success', statusText: 'On Track',
+                        // Multiple parallel tasks (same weeks) occupy separate lanes
+                        lanes: 2,
+                        tasks: [
+                            { lane: 1, start: 2, span: 2, label: 'Auth migration', owner: 'AC', status: 'success', allocation: 3 },
+                            { lane: 2, start: 2, span: 1, label: 'API review', owner: 'MK', status: 'success', allocation: 2 },
+                            { lane: 1, start: 4, span: 1, label: 'UX polish', owner: 'SF', status: 'success', allocation: 2 }
+                        ]
+                    },
+                    {
+                        name: 'Analytics Pro', overall: 'warning', statusText: 'At Risk',
+                        lanes: 2,
+                        tasks: [
+                            { lane: 1, start: 1, span: 2, label: 'Ingestion tuning', owner: 'JD', status: 'warning', allocation: 3 },
+                            { lane: 2, start: 1, span: 1, label: 'Schema cleanup', owner: 'LM', status: 'warning', allocation: 2 },
+                            { lane: 1, start: 3, span: 2, label: 'Perf fixes', owner: 'LM', status: 'warning', allocation: 3 }
+                        ]
+                    },
+                    {
+                        name: 'CodeVault', overall: 'success', statusText: 'On Track',
+                        lanes: 1,
+                        tasks: [
+                            { lane: 1, start: 2, span: 2, label: 'Encryption rollout', owner: 'MK', status: 'success', allocation: 3 }
+                        ]
+                    }
+                ],
+                capacity: {
+                    members: { AC: 0.6, SF: 0.5, JD: 1.0, LM: 1.0, MK: 0.6 }, // FTE per column (week)
+                    projectsPercent: { 'Synapse': 180, 'Analytics Pro': 200, 'CodeVault': 100 }
+                }
+            },
+            '3M': {
+                columns: 3,
+                labels: ['Jan', 'Feb', 'Mar'],
+                daysPerColumn: 20,
+                projects: [
+                    {
+                        name: 'Synapse', overall: 'success', statusText: 'On Track',
+                        lanes: 2,
+                        tasks: [
+                            { lane: 1, start: 1, span: 1, label: 'Docs pipeline', owner: 'AC', status: 'success', allocation: 6 },
+                            { lane: 2, start: 2, span: 1, label: 'Infra chores', owner: 'AC', status: 'success', allocation: 5 },
+                            { lane: 1, start: 2, span: 2, label: 'AI contract v2', owner: 'SF', status: 'success', allocation: 10 }
+                        ]
+                    },
+                    {
+                        name: 'Analytics Pro', overall: 'warning', statusText: 'At Risk',
+                        lanes: 1,
+                        tasks: [
+                            { lane: 1, start: 1, span: 2, label: 'Streaming revamp', owner: 'JD', status: 'warning', allocation: 12 }
+                        ]
+                    },
+                    {
+                        name: 'CodeVault', overall: 'success', statusText: 'On Track',
+                        lanes: 1,
+                        tasks: [
+                            { lane: 1, start: 2, span: 2, label: 'Key rotation', owner: 'MK', status: 'success', allocation: 10 }
+                        ]
+                    }
+                ],
+                capacity: {
+                    members: { AC: 0.6, SF: 0.5, JD: 1.0, LM: 1.0, MK: 0.6 },
+                    projectsPercent: { 'Synapse': 180, 'Analytics Pro': 200, 'CodeVault': 100 }
+                }
+            },
+            '6M': {
+                columns: 6,
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                daysPerColumn: 20,
+                projects: [
+                    {
+                        name: 'Synapse', overall: 'success', statusText: 'On Track',
+                        lanes: 2,
+                        tasks: [
+                            { lane: 1, start: 2, span: 3, label: 'Context assembly', owner: 'AC', status: 'success', allocation: 12 },
+                            { lane: 2, start: 3, span: 2, label: 'SDK polish', owner: 'AC', status: 'success', allocation: 8 },
+                            { lane: 1, start: 5, span: 2, label: 'UI refresh', owner: 'SF', status: 'success', allocation: 10 }
+                        ]
+                    },
+                    {
+                        name: 'Analytics Pro', overall: 'warning', statusText: 'At Risk',
+                        lanes: 2,
+                        tasks: [
+                            { lane: 1, start: 1, span: 3, label: 'Perf hardening', owner: 'JD', status: 'warning', allocation: 14 },
+                            { lane: 2, start: 2, span: 2, label: 'Schema rethink', owner: 'LM', status: 'warning', allocation: 8 },
+                            { lane: 1, start: 4, span: 2, label: 'Cost optimization', owner: 'LM', status: 'warning', allocation: 10 }
+                        ]
+                    },
+                    {
+                        name: 'CodeVault', overall: 'success', statusText: 'On Track',
+                        lanes: 1,
+                        tasks: [
+                            { lane: 1, start: 3, span: 2, label: 'Audit trail', owner: 'MK', status: 'success', allocation: 9 }
+                        ]
+                    }
+                ],
+                capacity: {
+                    members: { AC: 0.6, SF: 0.5, JD: 1.0, LM: 1.0, MK: 0.6 },
+                    projectsPercent: { 'Synapse': 180, 'Analytics Pro': 200, 'CodeVault': 100 }
+                }
+            },
+            '1Y': {
+                columns: 4,
+                labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                daysPerColumn: 60,
+                projects: [
+                    {
+                        name: 'Synapse', overall: 'success', statusText: 'On Track',
+                        lanes: 2,
+                        tasks: [
+                            { lane: 1, start: 1, span: 2, label: 'Core platform', owner: 'AC', status: 'success', allocation: 30 },
+                            { lane: 2, start: 2, span: 1, label: 'CLI tooling', owner: 'AC', status: 'success', allocation: 10 },
+                            { lane: 1, start: 3, span: 2, label: 'Partner integrations', owner: 'SF', status: 'success', allocation: 20 }
+                        ]
+                    },
+                    {
+                        name: 'Analytics Pro', overall: 'warning', statusText: 'At Risk',
+                        lanes: 1,
+                        tasks: [
+                            { lane: 1, start: 2, span: 2, label: 'Realtime overhaul', owner: 'JD', status: 'warning', allocation: 40 }
+                        ]
+                    },
+                    {
+                        name: 'CodeVault', overall: 'success', statusText: 'On Track',
+                        lanes: 1,
+                        tasks: [
+                            { lane: 1, start: 3, span: 2, label: 'Compliance upgrades', owner: 'MK', status: 'success', allocation: 30 }
+                        ]
+                    }
+                ],
+                capacity: {
+                    members: { AC: 0.6, SF: 0.5, JD: 1.0, LM: 1.0, MK: 0.6 },
+                    projectsPercent: { 'Synapse': 180, 'Analytics Pro': 200, 'CodeVault': 100 }
+                }
+            }
+        };
+
+        let currentScale = '1M';
+        let taskGrouping = 'project'; // or 'member'
+
+        function switchView(btn, view) {
+            const grid = document.getElementById('projectsGrid');
+            const timeline = document.getElementById('timelineView');
+            const buttons = btn.parentElement.querySelectorAll('button');
+            buttons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed','true');
+            
+            if (view === 'timeline') {
+                grid.style.display = 'none';
+                timeline.classList.add('active');
+                // Ensure timeline is rendered for the current scale
+                renderTimeline(currentScale);
+            } else {
+                grid.style.display = 'grid';
+                timeline.classList.remove('active');
+            }
+        }
+        
+        function switchTaskGrouping(btn, grouping) {
+            taskGrouping = grouping;
+            const buttons = btn.parentElement.querySelectorAll('button');
+            buttons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed','true');
+            renderTimeline(currentScale);
+        }
+
+        function toggleWorkloadView(btn, view) {
+            const buttons = btn.parentElement.querySelectorAll('button');
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            // Re-render with same scale; view is read in renderWorkload
+            renderWorkload(currentScale, view);
+        }
+
+        function switchTimelineScale(btn, scale) {
+            currentScale = scale;
+            const buttons = document.querySelectorAll('.timeline-scale-btn');
+            buttons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed','true');
+            renderTimeline(scale);
+        }
+
+        function renderTimeline(scaleKey) {
+            const data = timelineData[scaleKey];
+            const axis = document.getElementById('timelineAxis');
+            const grid = document.getElementById('timelineGrid');
+            const projectsEl = document.getElementById('timelineProjects');
+            // Cascade column count to descendants
+            document.getElementById('timelineView').style.setProperty('--columns', data.columns);
+
+            // Labels
+            axis.innerHTML = data.labels.map(label => `<span>${label}</span>`).join('');
+            if (grid) grid.innerHTML = Array.from({length: data.columns}, () => '<div class="col"></div>').join('');
+
+            if (taskGrouping === 'project') {
+                // Projects and tasks grouped by project
+                projectsEl.innerHTML = data.projects.map(project => renderProjectRow(project, data)).join('');
+            } else {
+                // Group by member: build rows per unique owner
+                const ownerMap = new Map();
+                data.projects.forEach(p => p.tasks.forEach(t => {
+                    if (!ownerMap.has(t.owner)) ownerMap.set(t.owner, []);
+                    ownerMap.get(t.owner).push({ ...t, project: p.name, overall: p.overall });
+                }));
+                projectsEl.innerHTML = Array.from(ownerMap.entries()).map(([owner, tasks]) => renderMemberRow(owner, tasks, data)).join('');
+            }
+
+            // Render aggregate workload line aligned with the axis
+            renderAggregateWorkload(scaleKey);
+            // Keep planning grids in sync with the current scale
+            renderCapacityGrids();
+        }
+
+        // On load: if URL hash is #timeline, open timeline view
+        window.addEventListener('DOMContentLoaded', () => {
+            if (location.hash === '#timeline') {
+                const timelineBtn = document.querySelector('.section-header .view-toggle button:nth-child(2)');
+                if (timelineBtn) switchView(timelineBtn, 'timeline');
+                const el = document.getElementById('timeline');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        function renderAggregateWorkload(scaleKey){
+            const { team } = computeWorkloadSeries(scaleKey);
+            const svg = document.getElementById('aggregateWorkloadSvg');
+            if (!svg) return;
+            svg.innerHTML = '';
+            const width = 400; const height = 40; const step = team.length > 1 ? width / (team.length - 1) : width;
+            const maxVal = Math.max(...team, 1); const minVal = Math.min(...team, 0);
+            const yScale = v => height - ((v - minVal) / (maxVal - minVal)) * (height - 6) - 3;
+            let d = '';
+            team.forEach((v,i)=>{ const x = i*step; const y = yScale(v); d += (i?` L ${x} ${y}`:`M ${x} ${y}`); });
+            const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+            path.setAttribute('d', d);
+            path.setAttribute('fill','none');
+            path.setAttribute('stroke','var(--accent)');
+            path.setAttribute('stroke-width','2');
+            svg.appendChild(path);
+        }
+
+        function renderProjectRow(project, data) {
+            const statusClass = project.overall === 'warning' ? 'warning' : project.overall === 'danger' ? 'danger' : '';
+            const tasksHtml = project.tasks.map(t => {
+                const col = `grid-column: ${t.start} / span ${t.span}; grid-row: ${t.lane || 1}`;
+                const cls = t.status || 'success';
+                return `<div class="task-segment ${cls}" style="${col}">` +
+                       `<span class="task-assignee">${t.owner}</span>` +
+                       `<span class="task-label">${t.label}</span>` +
+                       `</div>`;
+            }).join('');
+            return `
+            <div class="project-timeline-row">
+                <div class="project-timeline-info">
+                    <div class="project-timeline-name">${project.name}</div>
+                    <div class="project-timeline-status">
+                        <div class="status-dot ${statusClass}"></div>
+                        <span>${project.statusText}</span>
+                    </div>
+                </div>
+                <div class="project-timeline-bar" style="--columns: ${data.columns}; --lanes: ${project.lanes || 1};">
+                    ${tasksHtml}
+                    <div class="workload-sparkline">${renderSparklineForProject(project, data)}</div>
+                </div>
+            </div>`;
+        }
+
+        function renderMemberRow(owner, tasks, data) {
+            const lanes = Math.max(1, ...tasks.map(t => t.lane || 1));
+            const tasksHtml = tasks.map(t => {
+                const col = `grid-column: ${t.start} / span ${t.span}; grid-row: ${t.lane || 1}`;
+                const cls = t.status || 'success';
+                return `<div class="task-segment ${cls}" style="${col}">` +
+                       `<span class="task-assignee">${owner}</span>` +
+                       `<span class="task-label">${t.label}</span>` +
+                       `</div>`;
+            }).join('');
+            return `
+            <div class="project-timeline-row">
+                <div class="project-timeline-info">
+                    <div class="project-timeline-name">${owner}</div>
+                    <div class="project-timeline-status">
+                        <div class="status-dot"></div>
+                        <span>Assignee</span>
+                    </div>
+                </div>
+                <div class="project-timeline-bar" style="--columns: ${data.columns}; --lanes: ${lanes};">
+                    ${tasksHtml}
+                    <div class="workload-sparkline">${renderSparklineForMember(owner, tasks, data)}</div>
+                </div>
+            </div>`;
+        }
+
+        function renderSparklineForProject(project, data) {
+            const { projectSeries } = computeWorkloadSeries(currentScale);
+            const series = projectSeries[project.name] || Array(data.columns).fill(0);
+            return sparkline(series);
+        }
+
+        function renderSparklineForMember(owner, tasks, data) {
+            const { memberSeries } = computeWorkloadSeries(currentScale);
+            const series = memberSeries[owner] || Array(data.columns).fill(0);
+            return sparkline(series);
+        }
+
+        function sparkline(values) {
+            const width = 400; const height = 16; const step = values.length > 1 ? width / (values.length - 1) : width;
+            const maxVal = Math.max(...values, 1); const minVal = Math.min(...values, 0);
+            const yScale = v => height - ((v - minVal) / (maxVal - minVal)) * height;
+            let d = '';
+            values.forEach((v, i) => { const x = i * step; const y = yScale(v); d += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`); });
+            return `<svg viewBox="0 0 ${width} ${height}"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>`;
+        }
+
+        // Compute workload series aligned to timeline columns using task allocations and capacity
+        function computeWorkloadSeries(scaleKey) {
+            const data = timelineData[scaleKey];
+            const columns = data.columns;
+            const memberSeries = {}; // hours per column
+            const projectSeries = {}; // hours per column
+            const memberCapacity = {}; // capacity hours per column (reserved for future use)
+            const projectCapacity = {}; // capacity hours per column (reserved for future use)
+            const hoursPerDay = 8;
+            const daysPerColumn = data.daysPerColumn || 5;
+            const memberFTE = data.capacity?.members || {};
+            const projectPct = data.capacity?.projectsPercent || {};
+
+            // Initialize arrays
+            Object.keys(memberFTE).forEach(m => { memberSeries[m] = Array(columns).fill(0); memberCapacity[m] = Array(columns).fill(memberFTE[m] * daysPerColumn * hoursPerDay); });
+            data.projects.forEach(p => { projectSeries[p.name] = Array(columns).fill(0); projectCapacity[p.name] = Array(columns).fill(((projectPct[p.name] || 0)/100) * (Object.values(memberFTE).reduce((a,b)=>a+b,0) * daysPerColumn * hoursPerDay)); });
+
+            // Distribute task allocation hours across covered columns
+            data.projects.forEach(p => {
+                p.tasks.forEach(t => {
+                    const hours = (t.allocation || 0) * hoursPerDay; // allocation is days per column within the span
+                    for (let c = t.start - 1; c < (t.start - 1 + t.span) && c < columns; c++) {
+                        if (!memberSeries[t.owner]) memberSeries[t.owner] = Array(columns).fill(0);
+                        memberSeries[t.owner][c] += hours;
+                        projectSeries[p.name][c] += hours;
+                    }
+                });
+            });
+
+            // Aggregate for team
+            const team = Array(columns).fill(0);
+            for (let i = 0; i < columns; i++) {
+                Object.values(memberSeries).forEach(arr => { team[i] += arr[i]; });
+            }
+
+            return { memberSeries, projectSeries, memberCapacity, projectCapacity, team };
+        }
+
+        // Attach click handlers to task chips for inline editing (mock)
+        document.addEventListener('click', (e) => {
+            const el = e.target.closest('.task-segment');
+            if (!el) return;
+            e.preventDefault();
+            const label = el.querySelector('.task-label')?.textContent || '';
+            const assignee = el.querySelector('.task-assignee')?.textContent || '';
+            // Prefill modal with inferred fields; ID is synthesized in mock
+            document.getElementById('editTaskId').value = `T-${Math.floor(Math.random()*900+100)}`;
+            document.getElementById('editTaskTitle').value = label;
+            document.getElementById('editTaskOwner').value = `@${assignee}`;
+            document.getElementById('editTaskDue').value = new Date().toISOString().slice(0,10);
+            document.getElementById('editTaskMD').value = 5;
+            document.getElementById('editTaskStatus').value = 'In progress';
+            document.getElementById('editTaskPrd').value = '#functional-requirements';
+            openModal('taskEditorModal');
+        });
+
+        function openModal(id){ document.getElementById(id).classList.add('show'); }
+        function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+        function saveTaskEdits(){
+            // Generate canonical markdown line (mock save)
+            const id = document.getElementById('editTaskId').value.trim();
+            const title = document.getElementById('editTaskTitle').value.trim();
+            const owner = document.getElementById('editTaskOwner').value.trim();
+            const due = document.getElementById('editTaskDue').value.trim();
+            const md = parseInt(document.getElementById('editTaskMD').value,10) || 0;
+            const status = document.getElementById('editTaskStatus').value.trim();
+            const prd = document.getElementById('editTaskPrd').value.trim();
+            const line = canonicalTaskLine({id, title, owner, due, md, status, prd});
+            // Prepend into markdown editor buffer so users can copy/apply
+            const area = document.getElementById('mdEditorArea');
+            area.value = (area.value ? area.value + '\n' : '') + line;
+            closeModal('taskEditorModal');
+            openModal('mdEditorModal');
+        }
+
+        // Markdown editor (mock): open with current tasks serialized
+        function openMarkdownEditor(){
+            const md = serializeTasksToMarkdown();
+            document.getElementById('mdEditorArea').value = md;
+            openModal('mdEditorModal');
+        }
+        function applyMarkdownEdits(){
+            // In a real app: parse and update timelineData + persist to repo
+            closeModal('mdEditorModal');
+        }
+        function openStatusLink(){ alert('This would deep-link to status.md in the connected repo.'); }
+
+        // Canonical line serialization
+        function canonicalTaskLine(t){
+            // [T-123] Title | Owner: @user | Due: YYYY-MM-DD | MD: 8 | Status: In progress | PRD: #anchor
+            return `[${t.id}] ${t.title} | Owner: ${t.owner} | Due: ${t.due} | MD: ${t.md} | Status: ${t.status} | PRD: ${t.prd}`;
+        }
+        function serializeTasksToMarkdown(){
+            // Demo: emit a header + some example lines for the current scale
+            const lines = ['## Tasks', '| ID | Title | Owner | Due | MD | Status | PRD |', '| --- | --- | --- | --- | --- | --- | --- |'];
+            timelineData[currentScale].projects.forEach(p => {
+                p.tasks.forEach((t,i) => {
+                    const id = `${p.name.substring(0,2).toUpperCase()}-${(i+1).toString().padStart(3,'0')}`;
+                    const due = new Date(Date.now()+7*24*3600*1000).toISOString().slice(0,10);
+                    const owner = `@${t.owner}`;
+                    lines.push(`| ${id} | ${t.label} | ${owner} | ${due} | ${t.allocation||1} | In progress | #todo |`);
+                });
+            });
+            lines.push('\n<!-- Canonical lines for LLM sync: one per task -->');
+            timelineData[currentScale].projects.forEach(p => {
+                p.tasks.forEach((t,i)=>{
+                    const id = `${p.name.substring(0,2).toUpperCase()}-${(i+1).toString().padStart(3,'0')}`;
+                    const due = new Date(Date.now()+7*24*3600*1000).toISOString().slice(0,10);
+                    lines.push(canonicalTaskLine({id, title: t.label, owner: '@'+t.owner, due, md: t.allocation||1, status: 'In progress', prd: '#todo'}));
+                });
+            });
+            return lines.join('\n');
+        }
+
+        // Render week-by-week capacity grids matching the current scale columns
+        function renderCapacityGrids(){
+            const data = timelineData[currentScale];
+            const cols = data.columns;
+            const memberDiv = document.getElementById('memberCapacityGrid');
+            const projectDiv = document.getElementById('projectCapacityGrid');
+            const labels = data.labels;
+            // Members grid
+            const members = Object.keys(data.capacity.members);
+            let html = '<table style="width:100%; border-collapse: collapse;">';
+            html += '<thead><tr><th style="text-align:left; padding:6px;">Member</th>' + labels.map(l=>`<th style=\"padding:6px; text-align:center;\">${l}</th>`).join('') + '</tr></thead><tbody>';
+            members.forEach(m => {
+                html += `<tr><td style=\"padding:6px;\">${m}</td>` +
+                        Array.from({length: cols}, ()=>`<td style=\"padding:4px; text-align:center;\"><input type=\"number\" step=\"0.5\" min=\"0\" max=\"5\" value=\"${(data.capacity.members[m]*5).toFixed(1)}\" style=\"width:68px; padding:6px; border:1px solid var(--border); border-radius:6px;\"></td>`).join('') + '</tr>';
+            });
+            html += '</tbody></table>';
+            memberDiv.innerHTML = html;
+
+            // Projects grid
+            const projects = data.projects.map(p=>p.name);
+            let pHtml = '<table style="width:100%; border-collapse: collapse;">';
+            pHtml += '<thead><tr><th style="text-align:left; padding:6px;">Project</th>' + labels.map(l=>`<th style=\"padding:6px; text-align:center;\">${l}</th>`).join('') + '</tr></thead><tbody>';
+            projects.forEach(name => {
+                pHtml += `<tr><td style=\"padding:6px;\">${name}</td>` +
+                         Array.from({length: cols}, ()=>`<td style=\"padding:4px; text-align:center;\"><input type=\"number\" step=\"5\" min=\"0\" max=\"300\" value=\"${timelineData[currentScale].capacity.projectsPercent[name]||0}\" style=\"width:72px; padding:6px; border:1px solid var(--border); border-radius:6px;\">%</td>`).join('') + '</tr>';
+            });
+            pHtml += '</tbody></table>';
+            projectDiv.innerHTML = pHtml;
+        }
+
+        function renderWorkload(scaleKey, view = document.querySelector('.workload-section .view-toggle .active')?.textContent.toLowerCase() || 'team') {
+            const { memberSeries, projectSeries, team } = computeWorkloadSeries(scaleKey);
+            const svg = document.getElementById('workloadSvg');
+            const legend = document.getElementById('workloadLegend');
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="workloadGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.3"/>
+                        <stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0.05"/>
+                    </linearGradient>
+                </defs>
+                <g stroke=\"var(--border-subtle)\" stroke-width=\"1\" fill=\"none\">\n                    <line x1=\"0\" y1=\"30\" x2=\"400\" y2=\"30\" opacity=\"0.3\"/>\n                    <line x1=\"0\" y1=\"60\" x2=\"400\" y2=\"60\" opacity=\"0.3\"/>\n                    <line x1=\"0\" y1=\"90\" x2=\"400\" y2=\"90\" opacity=\"0.3\"/>\n                </g>`;
+
+            const numPoints = team.length || 4;
+            const step = numPoints > 1 ? 400 / (numPoints - 1) : 400;
+
+            if (view === 'team') {
+                const values = team;
+                const maxVal = Math.max(...values, 1);
+                const minVal = Math.min(...values, 0);
+                const yScale = v => 100 - ((v - minVal) / (maxVal - minVal)) * 70; // maps to 100..30
+                let lineD = '';
+                values.forEach((v, i) => {
+                    const x = i * step;
+                    const y = yScale(v);
+                    lineD += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+                });
+                const areaD = lineD + ' L 400 120 L 0 120 Z';
+                const pathLine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                pathLine.setAttribute('d', lineD);
+                pathLine.setAttribute('fill', 'none');
+                pathLine.setAttribute('stroke', 'var(--accent)');
+                pathLine.setAttribute('stroke-width', '2');
+                const pathArea = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                pathArea.setAttribute('d', areaD);
+                pathArea.setAttribute('fill', 'url(#workloadGradient)');
+                svg.appendChild(pathLine);
+                svg.appendChild(pathArea);
+                legend.classList.remove('show');
+                legend.innerHTML = '';
+            } else if (view === 'member') {
+                const members = memberSeries;
+                const memberKeys = Object.keys(members);
+                legend.classList.toggle('show', memberKeys.length > 0);
+                legend.innerHTML = '';
+                memberKeys.forEach((key, idx) => {
+                    const series = members[key];
+                    const maxVal = Math.max(...series, 1);
+                    const minVal = Math.min(...series, 0);
+                    const yScale = v => 100 - ((v - minVal) / (maxVal - minVal)) * 70;
+                    let d = '';
+                    series.forEach((v, i) => {
+                        const x = i * step;
+                        const y = yScale(v);
+                        d += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+                    });
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', d);
+                    path.setAttribute('fill', 'none');
+                    const hue = (idx * 60) % 360;
+                    path.setAttribute('stroke', `hsl(${hue} 70% 45%)`);
+                    path.setAttribute('stroke-width', '2');
+                    svg.appendChild(path);
+
+                    const li = document.createElement('div');
+                    li.className = 'legend-item';
+                    li.innerHTML = `<span class=\"legend-line\" style=\"background: hsl(${hue} 70% 45%)\"></span><span>${key}</span>`;
+                    legend.appendChild(li);
+                });
+            } else {
+                const projects = projectSeries;
+                const keys = Object.keys(projects);
+                legend.classList.toggle('show', keys.length > 0);
+                legend.innerHTML = '';
+                keys.forEach((key, idx) => {
+                    const series = projects[key];
+                    const maxVal = Math.max(...series, 1);
+                    const minVal = Math.min(...series, 0);
+                    const yScale = v => 100 - ((v - minVal) / (maxVal - minVal)) * 70;
+                    let d = '';
+                    series.forEach((v, i) => {
+                        const x = i * step;
+                        const y = yScale(v);
+                        d += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+                    });
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', d);
+                    path.setAttribute('fill', 'none');
+                    const hue = (idx * 60 + 20) % 360;
+                    path.setAttribute('stroke', `hsl(${hue} 70% 45%)`);
+                    path.setAttribute('stroke-width', '2');
+                    svg.appendChild(path);
+
+                    const li = document.createElement('div');
+                    li.className = 'legend-item';
+                    li.innerHTML = `<span class=\"legend-line\" style=\"background: hsl(${hue} 70% 45%)\"></span><span>${key}</span>`;
+                    legend.appendChild(li);
+                });
+            }
+            // Render capacity grids for current scale
+            renderCapacityGrids();
+        }
+
+        // Initial render when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTimeline(currentScale);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Synapse - Project View</title>
+    <link rel="stylesheet" href="css/rams-ive-design-system.css">
+    <style>
+        /* Design System - Rams-Ive Principles */
+        @media (prefers-color-scheme: light) {
+        :root {
+            --background: #fdfdfd;
+            --surface: #ffffff;
+            --surface-hover: #f8f9fa;
+            --border: #e5e7eb;
+            --border-subtle: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --accent: #3b82f6;
+            --accent-light: #eff6ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-12: 3rem;
+            
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            
+            --border-radius: 8px;
+            --border-radius-lg: 12px;
+            --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Layout measurements */
+            --sidebar-width: 240px;
+            --toolbar-height: 56px;
+        }
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+            font-size: var(--text-base);
+            line-height: 1.5;
+            color: var(--text-primary);
+            background: var(--background);
+            -webkit-font-smoothing: antialiased;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Layout Container */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        /* Toolbar - minimal and functional */
+        .toolbar {
+            height: var(--toolbar-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-6);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+        
+        .toolbar-center {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+        
+        .brand-mark {
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: var(--text-xs);
+            text-decoration: none;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+        
+        .breadcrumb a {
+            color: inherit;
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            color: var(--text-primary);
+        }
+        
+        .breadcrumb-separator {
+            color: var(--text-tertiary);
+        }
+        
+        /* Button System */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            border: 1px solid transparent;
+            border-radius: var(--border-radius);
+            background: transparent;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            border-color: var(--border);
+            background: var(--surface);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+        }
+        
+        .btn-ghost:hover {
+            background: var(--surface-hover);
+        }
+        
+        .btn-sm {
+            padding: var(--space-1) var(--space-2);
+            font-size: var(--text-xs);
+        }
+        
+        /* Main Content Area */
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Sidebar - contextual and scannable */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .sidebar.collapsed {
+            width: 0;
+            border-right: none;
+        }
+        
+        .sidebar-section {
+            flex-shrink: 0;
+        }
+        
+        .sidebar-header {
+            padding: var(--space-3) var(--space-4);
+            background: var(--background);
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-3);
+        }
+        
+        /* File Tree */
+        .file-tree {
+            list-style: none;
+        }
+        
+        .file-item {
+            margin-bottom: 1px;
+        }
+        
+        .file-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--border-radius);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: var(--text-sm);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .file-link:hover {
+            background: var(--surface-hover);
+            color: var(--text-primary);
+        }
+        
+        .file-link.active {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        
+        .file-icon {
+            width: 14px;
+            height: 14px;
+            opacity: 0.7;
+        }
+        
+        /* Activity Feed */
+        .activity-item {
+            display: flex;
+            gap: var(--space-3);
+            padding: var(--space-3);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .activity-item:hover {
+            background: var(--surface-hover);
+        }
+        
+        .activity-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        
+        .activity-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .activity-text {
+            font-size: var(--text-sm);
+            color: var(--text-primary);
+            margin-bottom: var(--space-1);
+        }
+        
+        .activity-time {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+        }
+        
+        /* Content Area - reading optimized */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .content-header {
+            padding: var(--space-4) var(--space-6);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            background: var(--surface);
+        }
+        
+        .content-title {
+            font-size: var(--text-lg);
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .content-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-6);
+        }
+        
+        /* Document Content - optimized for reading */
+        .document {
+            max-width: 680px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+        
+        .document h1 {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            margin-bottom: var(--space-6);
+            color: var(--text-primary);
+        }
+        
+        .document h2 {
+            font-size: var(--text-xl);
+            font-weight: 500;
+            margin-top: var(--space-8);
+            margin-bottom: var(--space-4);
+            color: var(--text-primary);
+        }
+        
+        .document p {
+            margin-bottom: var(--space-4);
+            color: var(--text-primary);
+        }
+        
+        .document ul {
+            margin-bottom: var(--space-4);
+            padding-left: var(--space-6);
+        }
+        
+        .document li {
+            margin-bottom: var(--space-2);
+            color: var(--text-primary);
+        }
+        
+        /* Highlight System - collaborative indicators */
+        .highlight {
+            background: rgba(59, 130, 246, 0.1);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 1px 2px;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .highlight:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .highlight[data-author="SF"] {
+            background: rgba(16, 185, 129, 0.1);
+            border-bottom-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .highlight[data-author="MK"] {
+            background: rgba(245, 158, 11, 0.1);
+            border-bottom-color: rgba(245, 158, 11, 0.3);
+        }
+        
+        /* Highlight Tooltip */
+        .highlight-tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(17, 24, 39, 0.95);
+            color: white;
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--border-radius);
+            font-size: var(--text-xs);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-fast);
+            z-index: 1000;
+        }
+        
+        .highlight-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid rgba(17, 24, 39, 0.95);
+        }
+        
+        .highlight:hover .highlight-tooltip {
+            opacity: 1;
+        }
+        
+        /* AI Assistant Panel */
+        .ai-panel {
+            width: 320px;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: all var(--transition);
+        }
+        
+        .ai-panel.collapsed {
+            width: 0;
+            border-left: none;
+        }
+        
+        .ai-header {
+            padding: var(--space-4);
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--background);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .ai-title {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .ai-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* AI States */
+        .ai-state {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .ai-state.active {
+            display: flex;
+        }
+        
+        /* Processing State */
+        .processing-state {
+            padding: var(--space-8);
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .processing-spinner {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--border-subtle);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto var(--space-4);
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .processing-text {
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--accent);
+            margin-bottom: var(--space-2);
+        }
+        
+        .processing-subtext {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+        
+        /* Quiz State */
+        .quiz-state {
+            padding: var(--space-4);
+        }
+        
+        .quiz-header {
+            margin-bottom: var(--space-6);
+        }
+        
+        .quiz-title {
+            font-size: var(--text-base);
+            font-weight: var(--font-medium);
+            margin-bottom: var(--space-2);
+        }
+        
+        .quiz-subtitle {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+        
+        .quiz-questions {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: var(--space-4);
+        }
+        
+        .quiz-question {
+            background: var(--background);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--border-radius);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
+        }
+        
+        .question-text {
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            margin-bottom: var(--space-3);
+            color: var(--text-primary);
+        }
+        
+        .question-options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+        
+        .question-option {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: var(--text-sm);
+        }
+        
+        .question-option:hover {
+            background: var(--surface-hover);
+        }
+        
+        .quiz-actions {
+            display: flex;
+            gap: var(--space-2);
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--border-subtle);
+        }
+        
+        /* Chat State */
+        .chat-state {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: var(--space-4);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+        
+        .chat-message {
+            padding: var(--space-3);
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            line-height: 1.5;
+            max-width: 85%;
+        }
+        
+        .chat-message.assistant {
+            background: var(--background);
+            color: var(--text-primary);
+            align-self: flex-start;
+        }
+        
+        .chat-message.user {
+            background: var(--accent);
+            color: white;
+            align-self: flex-end;
+        }
+        
+        .chat-input-container {
+            padding: var(--space-4);
+            border-top: 1px solid var(--border-subtle);
+        }
+        
+        .chat-input {
+            width: 100%;
+            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            font-size: var(--text-sm);
+            resize: none;
+            min-height: 36px;
+            max-height: 100px;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+        
+        /* Diff Mode - Cursor-inspired */
+        .diff-mode .document {
+            background: var(--background);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--border-radius);
+            padding: 0;
+            overflow: hidden;
+        }
+        
+        .diff-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: var(--space-4) var(--space-6);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .diff-title {
+            font-weight: var(--font-medium);
+            color: var(--text-primary);
+        }
+        
+        .diff-controls {
+            display: flex;
+            gap: var(--space-2);
+        }
+        
+        .diff-content {
+            padding: var(--space-6);
+        }
+        
+        .diff-line {
+            position: relative;
+            padding: var(--space-2) var(--space-3) var(--space-2) var(--space-8);
+            margin: 1px 0;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            line-height: 1.5;
+        }
+        
+        .diff-line::before {
+            content: '';
+            position: absolute;
+            left: var(--space-3);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .diff-line.addition {
+            background: rgba(16, 185, 129, 0.08);
+            border-left: 2px solid var(--success);
+        }
+        
+        .diff-line.addition::before {
+            content: '+';
+            background: var(--success);
+            color: white;
+        }
+        
+        .diff-line.deletion {
+            background: rgba(239, 68, 68, 0.08);
+            border-left: 2px solid var(--danger);
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        
+        .diff-line.deletion::before {
+            content: '-';
+            background: var(--danger);
+            color: white;
+        }
+        
+        .diff-actions {
+            position: absolute;
+            right: var(--space-3);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: var(--space-1);
+            opacity: 0;
+            transition: var(--transition);
+        }
+        
+        .diff-line:hover .diff-actions {
+            opacity: 1;
+        }
+        
+        .diff-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .diff-btn.accept {
+            background: var(--success);
+            color: white;
+        }
+        
+        .diff-btn.reject {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .diff-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Review Bar - Cursor style */
+        .review-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: var(--space-4) var(--space-6);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .review-bar.active {
+            display: flex;
+        }
+        
+        .review-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+        
+        .review-stats {
+            display: flex;
+            gap: var(--space-3);
+            font-size: var(--text-sm);
+        }
+        
+        .review-stat {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+        
+        .review-stat.additions {
+            color: var(--success);
+        }
+        
+        .review-stat.deletions {
+            color: var(--danger);
+        }
+        
+        .review-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+        
+        /* Mode Indicators */
+        .mode-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-1) var(--space-3);
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: var(--border-radius);
+            font-size: var(--text-xs);
+            font-weight: var(--font-medium);
+        }
+        
+        .mode-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        
+        /* Quick Actions - high motion speed */
+        .quick-actions {
+            position: fixed;
+            bottom: var(--space-6);
+            right: var(--space-6);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+            z-index: 20;
+        }
+        
+        .fab {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            transition: all var(--transition);
+        }
+        
+        .fab:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+        
+        .fab-sm {
+            width: 48px;
+            height: 48px;
+            font-size: 20px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                left: 0;
+                top: var(--toolbar-height);
+                height: calc(100vh - var(--toolbar-height));
+                z-index: 10;
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .ai-panel {
+                position: absolute;
+                right: 0;
+                top: var(--toolbar-height);
+                height: calc(100vh - var(--toolbar-height));
+                z-index: 10;
+                transform: translateX(100%);
+            }
+            
+            .ai-panel.open {
+                transform: translateX(0);
+            }
+        }
+        
+        /* Keyboard shortcuts indicator */
+        .shortcuts-hint {
+            position: fixed;
+            bottom: var(--space-3);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(17, 24, 39, 0.9);
+            color: white;
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--border-radius-lg);
+            font-size: var(--text-xs);
+            opacity: 0;
+            transition: var(--transition);
+            pointer-events: none;
+        }
+        
+        .shortcuts-hint.show {
+            opacity: 1;
+        }
+        
+        /* Accessibility Improvements */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--accent);
+            color: white;
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            z-index: 1000;
+            transition: top var(--transition);
+        }
+        
+        .skip-link:focus {
+            top: 6px;
+        }
+        
+        /* Enhanced focus indicators */
+        .btn:focus-visible,
+        .file-link:focus-visible,
+        .highlight:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px var(--accent-light);
+        }
+        
+        /* Screen reader only */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div class="app">
+        <!-- Toolbar -->
+        <div class="toolbar" role="banner">
+            <div id="status-updates" aria-live="polite" class="sr-only"></div>
+            <div class="toolbar-left">
+                <button class="btn btn-ghost" onclick="toggleSidebar()" title="Toggle Sidebar (⌘B)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M9 3V21" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                </button>
+                <a href="dashboard-enhanced.html" class="brand-mark" aria-label="Synapse Home">S</a>
+            </div>
+            
+            <div class="toolbar-center">
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a href="dashboard-enhanced.html">Projects</a>
+                    <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                    <a href="project-landing.html">Synapse</a>
+                    <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                    <span style="color: var(--text-primary);" aria-current="page">status.md</span>
+                </nav>
+            </div>
+            
+            <div class="toolbar-right">
+                <button class="btn btn-ghost" onclick="toggleAI()" title="Toggle AI Assistant (⌘K)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 15A2 2 0 0 1 19 17H7L4 20V4A2 2 0 0 1 6 2H19A2 2 0 0 1 21 4Z" stroke="currentColor" stroke-width="1.5"/>
+                        <circle cx="9" cy="9" r="1" fill="currentColor"/>
+                        <circle cx="15" cy="9" r="1" fill="currentColor"/>
+                        <circle cx="12" cy="13" r="1" fill="currentColor"/>
+                    </svg>
+                </button>
+                <button class="btn btn-primary" onclick="showAddDocument()" title="Add Document (⌘N)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 4V20M4 12H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Add
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar" role="complementary" aria-label="File navigation">
+                <div class="sidebar-section">
+                    <div class="sidebar-header">Files</div>
+                    <div class="sidebar-content">
+                        <ul class="file-tree">
+                            <li class="file-item">
+                                <a href="#" class="file-link active" onclick="loadFile('status.md')">
+                                    <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                    </svg>
+                                    status.md
+                                </a>
+                            </li>
+                            <li class="file-item">
+                                <a href="#" class="file-link" onclick="loadFile('PRD.md')">
+                                    <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                    </svg>
+                                    PRD.md
+                                </a>
+                            </li>
+                            <li class="file-item">
+                                <a href="#" class="file-link" onclick="loadFile('README.md')">
+                                    <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                    </svg>
+                                    README.md
+                                </a>
+                            </li>
+                            <li class="file-item">
+                                <a href="#" class="file-link" onclick="toggleFolder('auxiliary')">
+                                    <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M22 19C22 20 21 21 20 21H4C3 21 2 20 2 19V5C2 4 3 3 4 3H9L11 5H20C21 5 22 6 22 7V19Z" stroke="currentColor" stroke-width="1.5"/>
+                                    </svg>
+                                    auxiliary/
+                                </a>
+                                <ul class="file-tree" id="auxiliary-folder" style="display: none; margin-left: var(--space-4);">
+                                    <li class="file-item">
+                                        <a href="#" class="file-link" onclick="loadFile('auxiliary/api-spec.md')">
+                                            <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                            </svg>
+                                            api-spec.md
+                                        </a>
+                                    </li>
+                                    <li class="file-item">
+                                        <a href="#" class="file-link" onclick="loadFile('auxiliary/design-decisions.md')">
+                                            <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                            </svg>
+                                            design-decisions.md
+                                        </a>
+                                    </li>
+                                    <li class="file-item">
+                                        <a href="#" class="file-link" onclick="loadFile('auxiliary/meeting-notes.md')">
+                                            <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                            </svg>
+                                            meeting-notes.md
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li class="file-item">
+                                <a href="#" class="file-link" onclick="toggleFolder('docs')">
+                                    <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M22 19C22 20 21 21 20 21H4C3 21 2 20 2 19V5C2 4 3 3 4 3H9L11 5H20C21 5 22 6 22 7V19Z" stroke="currentColor" stroke-width="1.5"/>
+                                    </svg>
+                                    docs/
+                                </a>
+                                <ul class="file-tree" id="docs-folder" style="display: none; margin-left: var(--space-4);">
+                                    <li class="file-item">
+                                        <a href="#" class="file-link" onclick="loadFile('docs/architecture.md')">
+                                            <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                            </svg>
+                                            architecture.md
+                                        </a>
+                                    </li>
+                                    <li class="file-item">
+                                        <a href="#" class="file-link" onclick="loadFile('docs/ai-pipeline.md')">
+                                            <svg class="file-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M14 2H6C5 2 4 3 4 4V20C4 21 5 22 6 22H18C19 22 20 21 20 20V8L14 2Z" stroke="currentColor" stroke-width="1.5"/>
+                                            </svg>
+                                            ai-pipeline.md
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="sidebar-header">Recent Activity</div>
+                    <div class="sidebar-content">
+                        <div class="activity-item">
+                            <div class="activity-avatar">AC</div>
+                            <div class="activity-content">
+                                <div class="activity-text">Updated project status</div>
+                                <div class="activity-time">2 min ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-avatar" style="background: var(--success);">SF</div>
+                            <div class="activity-content">
+                                <div class="activity-text">Refined design system</div>
+                                <div class="activity-time">1 hour ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-avatar" style="background: var(--warning);">MK</div>
+                            <div class="activity-content">
+                                <div class="activity-text">Added integration docs</div>
+                                <div class="activity-time">3 hours ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- Content Area -->
+            <main class="content page-enter" id="main-content" role="main">
+                <div class="content-header">
+                    <h2 class="content-title">Synapse Project Status</h2>
+                </div>
+                <div class="content-body">
+                    <!-- Normal Document View -->
+                    <article class="document" id="documentView">
+                        <h1>Synapse Project Status</h1>
+                        
+                        <h2>Vision</h2>
+                        <p>
+                            Synapse provides AI-powered project intelligence for technical teams, eliminating the "human context router" role that technical leaders often play. 
+                            <span class="highlight" data-author="AC" data-time="2 min ago" tabindex="0" role="button" aria-label="Highlight by Arthur Calvi, 2 min ago">It transforms any document into living GitHub documentation<span class="highlight-tooltip">Arthur Calvi • 2 min ago</span></span>, maintaining a single source of truth that keeps teams aligned.
+                        </p>
+                        
+                        <h2>Current State</h2>
+                        <ul>
+                            <li><span class="highlight" data-author="SF" data-time="1 hour ago">Enhanced UI with Apple-style design principles<span class="highlight-tooltip">Sarah Foster • 1 hour ago</span></span></li>
+                            <li>Improved collaborative editing workflow</li>
+                            <li>Streamlined document processing pipeline</li>
+                            <li><span class="highlight" data-author="MK" data-time="3 hours ago">Optimized for high motion speed in small teams<span class="highlight-tooltip">Mike Kim • 3 hours ago</span></span></li>
+                        </ul>
+                        
+                        <h2>Active Tasks</h2>
+                        <p style="color: var(--text-secondary); font-size: var(--text-sm);">Strict task table (LLM/UI editable). Columns and values must be preserved.</p>
+                        <div style="overflow:auto; border: 1px solid var(--border-subtle); border-radius: var(--border-radius);">
+                            <table style="width:100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background: var(--surface-hover);">
+                                        <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">ID</th>
+                                        <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">Title</th>
+                                        <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">Owner</th>
+                                        <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">Due</th>
+                                        <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">MD</th>
+                                        <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">Status</th>
+                                        <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">PRD</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td style="padding: 8px 12px;">SY-001</td><td style="padding: 8px 12px;">Auth migration</td><td style="padding: 8px 12px;">@AC</td><td style="padding: 8px 12px;">2025-01-20</td><td style="padding: 8px 12px;">10</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#functional-requirements</td></tr>
+                                    <tr><td style="padding: 8px 12px;">SY-002</td><td style="padding: 8px 12px;">API review</td><td style="padding: 8px 12px;">@MK</td><td style="padding: 8px 12px;">2025-01-15</td><td style="padding: 8px 12px;">5</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#functional-requirements</td></tr>
+                                    <tr><td style="padding: 8px 12px;">SY-003</td><td style="padding: 8px 12px;">UX polish</td><td style="padding: 8px 12px;">@SF</td><td style="padding: 8px 12px;">2025-01-30</td><td style="padding: 8px 12px;">5</td><td style="padding: 8px 12px;">Planned</td><td style="padding: 8px 12px;">#ui</td></tr>
+                                    <tr><td style="padding: 8px 12px;">AP-001</td><td style="padding: 8px 12px;">Ingestion tuning</td><td style="padding: 8px 12px;">@JD</td><td style="padding: 8px 12px;">2025-01-18</td><td style="padding: 8px 12px;">10</td><td style="padding: 8px 12px;">At risk</td><td style="padding: 8px 12px;">#performance</td></tr>
+                                    <tr><td style="padding: 8px 12px;">AP-002</td><td style="padding: 8px 12px;">Schema cleanup</td><td style="padding: 8px 12px;">@LM</td><td style="padding: 8px 12px;">2025-01-12</td><td style="padding: 8px 12px;">5</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#data-model</td></tr>
+                                    <tr><td style="padding: 8px 12px;">AP-003</td><td style="padding: 8px 12px;">Perf fixes</td><td style="padding: 8px 12px;">@LM</td><td style="padding: 8px 12px;">2025-02-01</td><td style="padding: 8px 12px;">10</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#performance</td></tr>
+                                    <tr><td style="padding: 8px 12px;">CV-001</td><td style="padding: 8px 12px;">Encryption rollout</td><td style="padding: 8px 12px;">@MK</td><td style="padding: 8px 12px;">2025-01-25</td><td style="padding: 8px 12px;">10</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#security</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <h2>Next Steps</h2>
+                        <p>
+                            Focus on reducing cognitive load and maximizing actionability. 
+                            Every interface element should serve a clear purpose in the collaborative editing workflow.
+                        </p>
+                    </article>
+                    
+                    <!-- Diff Mode View -->
+                    <article class="document diff-mode" id="diffView" style="display: none;">
+                        <div class="diff-header">
+                            <div class="diff-title">Review Changes to status.md</div>
+                            <div class="diff-controls">
+                                <button class="btn btn-secondary btn-sm" onclick="hideDiffMode()">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    </svg>
+                                    Cancel
+                                </button>
+                                <button class="btn btn-primary btn-sm" onclick="acceptAllChanges()">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    Accept All
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="diff-content">
+                            <h1>Synapse Project Status</h1>
+                        
+                        <h2>Vision</h2>
+                        <p>
+                            Synapse provides AI-powered project intelligence for technical teams, eliminating the "human context router" role that technical leaders often play. 
+                            It transforms any document into living GitHub documentation, maintaining a single source of truth that keeps teams aligned.
+                        </p>
+                        
+                        <div class="diff-line addition">
+                            <span>Enhanced with comprehensive AI-mediated document processing workflow and alignment system for optimal team collaboration.</span>
+                            <div class="diff-actions">
+                                <button class="diff-btn accept" onclick="acceptChange(this)">✓</button>
+                                <button class="diff-btn reject" onclick="rejectChange(this)">✗</button>
+                            </div>
+                        </div>
+                        
+                        <h2>Current State</h2>
+                        <ul>
+                            <li>Enhanced UI with Apple-style design principles</li>
+                            <li>Improved collaborative editing workflow</li>
+                            <li>Streamlined document processing pipeline</li>
+                            <li>Optimized for high motion speed in small teams</li>
+                            <li class="diff-line addition">
+                                <span>AI quiz and alignment interface for document integration</span>
+                                <div class="diff-actions">
+                                    <button class="diff-btn accept" onclick="acceptChange(this)">✓</button>
+                                    <button class="diff-btn reject" onclick="rejectChange(this)">✗</button>
+                                </div>
+                            </li>
+                            <li class="diff-line addition">
+                                <span>Clean diff view for reviewing document changes</span>
+                                <div class="diff-actions">
+                                    <button class="diff-btn accept" onclick="acceptChange(this)">✓</button>
+                                    <button class="diff-btn reject" onclick="rejectChange(this)">✗</button>
+                                </div>
+                            </li>
+                        </ul>
+                        
+                        <h2>Active Tasks</h2>
+                        <ul>
+                            <li>✅ Implement minimal design system</li>
+                            <li>✅ Optimize information hierarchy</li>
+                            <li>✅ Add keyboard shortcuts for speed</li>
+                            <li class="diff-line deletion">
+                                <span>🔄 Build AI alignment workflow</span>
+                                <div class="diff-actions">
+                                    <button class="diff-btn reject" onclick="rejectChange(this)">✗</button>
+                                </div>
+                            </li>
+                            <li class="diff-line addition">
+                                <span>✅ Build AI alignment workflow</span>
+                                <div class="diff-actions">
+                                    <button class="diff-btn accept" onclick="acceptChange(this)">✓</button>
+                                    <button class="diff-btn reject" onclick="rejectChange(this)">✗</button>
+                                </div>
+                            </li>
+                            <li class="diff-line deletion">
+                                <span>⏳ Create collaborative highlighting</span>
+                                <div class="diff-actions">
+                                    <button class="diff-btn reject" onclick="rejectChange(this)">✗</button>
+                                </div>
+                            </li>
+                            <li class="diff-line addition">
+                                <span>✅ Create collaborative highlighting</span>
+                                <div class="diff-actions">
+                                    <button class="diff-btn accept" onclick="acceptChange(this)">✓</button>
+                                    <button class="diff-btn reject" onclick="rejectChange(this)">✗</button>
+                                </div>
+                            </li>
+                        </ul>
+                        
+                        <h2>Next Steps</h2>
+                        <p>
+                            Focus on reducing cognitive load and maximizing actionability. 
+                            Every interface element should serve a clear purpose in the collaborative editing workflow.
+                        </p>
+                        
+                            <div class="diff-line addition">
+                                <p>Implement comprehensive testing workflow and documentation system to ensure quality and maintainability of the AI-mediated collaboration features.</p>
+                                <div class="diff-actions">
+                                    <button class="diff-btn accept" onclick="acceptChange(this)">✓</button>
+                                    <button class="diff-btn reject" onclick="rejectChange(this)">✗</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </main>
+            
+            <!-- AI Assistant Panel -->
+            <aside class="ai-panel" id="aiPanel">
+                <div class="ai-header">
+                    <h3 class="ai-title">AI Assistant</h3>
+                    <div class="mode-indicator" id="modeIndicator" style="display: none;">
+                        <div class="mode-dot"></div>
+                        <span id="modeText">Processing</span>
+                    </div>
+                </div>
+                <div class="ai-content">
+                    <!-- Processing State -->
+                    <div class="ai-state processing-state" id="processingState">
+                        <div class="processing-spinner"></div>
+                        <div class="processing-text">AI is analyzing your document</div>
+                        <div class="processing-subtext">Extracting insights and preparing alignment questions...</div>
+                    </div>
+                    
+                    <!-- Quiz State -->
+                    <div class="ai-state quiz-state" id="quizState">
+                        <div class="quiz-header">
+                            <div class="quiz-title">Alignment Questions</div>
+                            <div class="quiz-subtitle">Help me understand how to best integrate your document</div>
+                        </div>
+                        
+                        <div class="quiz-questions">
+                            <div class="quiz-question">
+                                <div class="question-text">How should this information be integrated?</div>
+                                <div class="question-options">
+                                    <label class="question-option">
+                                        <input type="radio" name="q1" value="merge" />
+                                        Merge with existing content
+                                    </label>
+                                    <label class="question-option">
+                                        <input type="radio" name="q1" value="replace" />
+                                        Replace similar sections
+                                    </label>
+                                    <label class="question-option">
+                                        <input type="radio" name="q1" value="append" />
+                                        Add as new section
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="quiz-question">
+                                <div class="question-text">What level of detail should be preserved?</div>
+                                <div class="question-options">
+                                    <label class="question-option">
+                                        <input type="radio" name="q2" value="detailed" />
+                                        Keep all details
+                                    </label>
+                                    <label class="question-option">
+                                        <input type="radio" name="q2" value="summary" />
+                                        Summarize key points
+                                    </label>
+                                    <label class="question-option">
+                                        <input type="radio" name="q2" value="highlights" />
+                                        Extract main insights only
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="quiz-actions">
+                            <button class="btn btn-secondary" onclick="cancelQuiz()">Cancel</button>
+                            <button class="btn btn-primary" onclick="submitQuiz()">Apply Changes</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat State -->
+                    <div class="ai-state chat-state active" id="chatState">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-message assistant">
+                                Hi! I can help you analyze documents, update project status, or answer questions about your work. What would you like to do?
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input-container">
+                            <textarea class="chat-input" placeholder="Ask about your project..." onkeydown="handleChatInput(event)" id="chatInput"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+    
+    <!-- Quick Actions removed - using top toolbar button only -->
+    
+    <!-- Review Bar -->
+    <div class="review-bar" id="reviewBar">
+        <div class="review-info">
+            <div class="review-stats">
+                <div class="review-stat additions">
+                    <span>+</span>
+                    <span id="additionCount">6</span>
+                </div>
+                <div class="review-stat deletions">
+                    <span>-</span>
+                    <span id="deletionCount">2</span>
+                </div>
+            </div>
+            <span class="text-secondary">Review 8 changes</span>
+        </div>
+        
+        <div class="review-actions">
+            <button class="btn btn-secondary" onclick="rejectAllChanges()">
+                Reject All
+            </button>
+            <button class="btn btn-primary" onclick="acceptAllChanges()">
+                Accept All Changes
+            </button>
+        </div>
+    </div>
+    
+    <!-- Keyboard Shortcuts Hint -->
+    <div class="shortcuts-hint" id="shortcutsHint">
+        ⌘B Sidebar • ⌘K AI • ⌘N Add Document • ⌘D Diff • ESC Exit
+    </div>
+    
+    <script>
+        let sidebarOpen = true;
+        let aiOpen = false;
+        
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebarOpen = !sidebarOpen;
+            sidebar.classList.toggle('collapsed', !sidebarOpen);
+            
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('open', sidebarOpen);
+            }
+        }
+        
+        function toggleAI() {
+            const panel = document.getElementById('aiPanel');
+            aiOpen = !aiOpen;
+            panel.classList.toggle('collapsed', !aiOpen);
+            
+            if (window.innerWidth <= 768) {
+                panel.classList.toggle('open', aiOpen);
+            }
+        }
+        
+        function showAddDocument() {
+            // Open AI panel and start document processing flow
+            if (!aiOpen) {
+                toggleAI();
+            }
+            
+            // Start processing state
+            setTimeout(() => {
+                showAIState('processing');
+                
+                // After 3 seconds, show quiz
+                setTimeout(() => {
+                    showAIState('quiz');
+                }, 3000);
+            }, 100);
+        }
+        
+        // AI State Management
+        function showAIState(state) {
+            const states = ['chat', 'processing', 'quiz'];
+            const indicator = document.getElementById('modeIndicator');
+            const modeText = document.getElementById('modeText');
+            
+            states.forEach(s => {
+                const element = document.getElementById(s + 'State');
+                if (element) {
+                    element.classList.toggle('active', s === state);
+                }
+            });
+            
+            // Update mode indicator
+            if (state === 'processing') {
+                indicator.style.display = 'flex';
+                modeText.textContent = 'Processing';
+            } else if (state === 'quiz') {
+                indicator.style.display = 'flex';
+                modeText.textContent = 'Alignment';
+            } else {
+                indicator.style.display = 'none';
+            }
+        }
+        
+        function submitQuiz() {
+            // Hide quiz, show diff mode
+            showAIState('chat');
+            showDiffMode();
+            
+            // Add success message to chat
+            setTimeout(() => {
+                addChatMessage('✅ Document processed successfully! Review the changes in diff mode.', 'assistant');
+            }, 500);
+        }
+        
+        function cancelQuiz() {
+            showAIState('chat');
+            addChatMessage('Document processing cancelled. Feel free to try again when ready!', 'assistant');
+        }
+        
+        function showDiffMode() {
+            const documentView = document.getElementById('documentView');
+            const diffView = document.getElementById('diffView');
+            const reviewBar = document.getElementById('reviewBar');
+            
+            documentView.style.display = 'none';
+            diffView.style.display = 'block';
+            reviewBar.classList.add('active');
+        }
+        
+        function hideDiffMode() {
+            const documentView = document.getElementById('documentView');
+            const diffView = document.getElementById('diffView');
+            const reviewBar = document.getElementById('reviewBar');
+            
+            documentView.style.display = 'block';
+            diffView.style.display = 'none';
+            reviewBar.classList.remove('active');
+        }
+        
+        function acceptAllChanges() {
+            const diffLines = document.querySelectorAll('.diff-line');
+            diffLines.forEach((line, index) => {
+                setTimeout(() => {
+                    if (line.classList.contains('deletion')) {
+                        line.style.opacity = '0';
+                        line.style.transform = 'translateX(-20px)';
+                        setTimeout(() => line.style.display = 'none', 200);
+                    } else {
+                        line.classList.remove('diff-line', 'addition');
+                        const actions = line.querySelector('.diff-actions');
+                        if (actions) actions.style.display = 'none';
+                        line.style.background = 'rgba(16, 185, 129, 0.1)';
+                        setTimeout(() => line.style.background = 'transparent', 500);
+                    }
+                }, index * 50);
+            });
+            
+            setTimeout(() => {
+                hideDiffMode();
+                addChatMessage('✅ All changes accepted and applied to the document.', 'assistant');
+            }, 1500);
+        }
+        
+        function rejectAllChanges() {
+            const diffLines = document.querySelectorAll('.diff-line');
+            diffLines.forEach((line, index) => {
+                setTimeout(() => {
+                    line.style.opacity = '0';
+                    line.style.transform = 'translateX(-20px)';
+                    setTimeout(() => line.style.display = 'none', 200);
+                }, index * 50);
+            });
+            
+            setTimeout(() => {
+                hideDiffMode();
+                addChatMessage('🚫 All changes rejected. Document remains unchanged.', 'assistant');
+            }, 1500);
+        }
+        
+        // Mock document content
+        const mockDocuments = {
+            'status.md': {
+                title: 'Synapse Project Status',
+                content: `<h1>Synapse Project Status</h1>
+                
+                <h2>Vision</h2>
+                <p>
+                    Synapse provides AI-powered project intelligence for technical teams, eliminating the "human context router" role that technical leaders often play. 
+                    <span class="highlight" data-author="AC" data-time="2 min ago" tabindex="0" role="button" aria-label="Highlight by Arthur Calvi, 2 min ago">It transforms any document into living GitHub documentation<span class="highlight-tooltip">Arthur Calvi • 2 min ago</span></span>, maintaining a single source of truth that keeps teams aligned.
+                </p>
+                
+                <h2>Current State</h2>
+                <ul>
+                    <li><span class="highlight" data-author="SF" data-time="1 hour ago">Enhanced UI with Apple-style design principles<span class="highlight-tooltip">Sarah Foster • 1 hour ago</span></span></li>
+                    <li>Improved collaborative editing workflow</li>
+                    <li>Streamlined document processing pipeline</li>
+                    <li><span class="highlight" data-author="MK" data-time="3 hours ago">Optimized for high motion speed in small teams<span class="highlight-tooltip">Mike Kim • 3 hours ago</span></span></li>
+                </ul>
+                
+                <h2>Active Tasks</h2>
+                <p style="color: var(--text-secondary); font-size: var(--text-sm);">Strict task table (LLM/UI editable). Columns and values must be preserved.</p>
+                <div style="overflow:auto; border: 1px solid var(--border-subtle); border-radius: var(--border-radius);">
+                    <table style="width:100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: var(--surface-hover);">
+                                <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">ID</th>
+                                <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">Title</th>
+                                <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">Owner</th>
+                                <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">Due</th>
+                                <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">MD</th>
+                                <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">Status</th>
+                                <th style="text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);">PRD</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td style="padding: 8px 12px;">SY-001</td><td style="padding: 8px 12px;">Auth migration</td><td style="padding: 8px 12px;">@AC</td><td style="padding: 8px 12px;">2025-01-20</td><td style="padding: 8px 12px;">10</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#functional-requirements</td></tr>
+                            <tr><td style="padding: 8px 12px;">SY-002</td><td style="padding: 8px 12px;">API review</td><td style="padding: 8px 12px;">@MK</td><td style="padding: 8px 12px;">2025-01-15</td><td style="padding: 8px 12px;">5</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#functional-requirements</td></tr>
+                            <tr><td style="padding: 8px 12px;">SY-003</td><td style="padding: 8px 12px;">UX polish</td><td style="padding: 8px 12px;">@SF</td><td style="padding: 8px 12px;">2025-01-30</td><td style="padding: 8px 12px;">5</td><td style="padding: 8px 12px;">Planned</td><td style="padding: 8px 12px;">#ui</td></tr>
+                            <tr><td style="padding: 8px 12px;">AP-001</td><td style="padding: 8px 12px;">Ingestion tuning</td><td style="padding: 8px 12px;">@JD</td><td style="padding: 8px 12px;">2025-01-18</td><td style="padding: 8px 12px;">10</td><td style="padding: 8px 12px;">At risk</td><td style="padding: 8px 12px;">#performance</td></tr>
+                            <tr><td style="padding: 8px 12px;">AP-002</td><td style="padding: 8px 12px;">Schema cleanup</td><td style="padding: 8px 12px;">@LM</td><td style="padding: 8px 12px;">2025-01-12</td><td style="padding: 8px 12px;">5</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#data-model</td></tr>
+                            <tr><td style="padding: 8px 12px;">AP-003</td><td style="padding: 8px 12px;">Perf fixes</td><td style="padding: 8px 12px;">@LM</td><td style="padding: 8px 12px;">2025-02-01</td><td style="padding: 8px 12px;">10</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#performance</td></tr>
+                            <tr><td style="padding: 8px 12px;">CV-001</td><td style="padding: 8px 12px;">Encryption rollout</td><td style="padding: 8px 12px;">@MK</td><td style="padding: 8px 12px;">2025-01-25</td><td style="padding: 8px 12px;">10</td><td style="padding: 8px 12px;">In progress</td><td style="padding: 8px 12px;">#security</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h2>Next Steps</h2>
+                <p>
+                    Focus on reducing cognitive load and maximizing actionability. 
+                    Every interface element should serve a clear purpose in the collaborative editing workflow.
+                </p>`
+            },
+            'PRD.md': {
+                title: 'Synapse Product Requirements',
+                content: `<h1>Synapse Product Requirements</h1>
+                
+                <h2>Overview</h2>
+                <p>Synapse transforms technical documentation into a living, collaborative workspace that eliminates the "human context router" problem in engineering teams.</p>
+                
+                <h2 id="functional-requirements">Functional Requirements</h2>
+                <ul>
+                    <li><strong>Document Processing:</strong> AI-powered analysis and integration of uploaded documents</li>
+                    <li><strong>Collaborative Editing:</strong> Real-time collaborative editing with conflict resolution</li>
+                    <li><strong>Context Assembly:</strong> Intelligent document linking and cross-referencing</li>
+                    <li><strong>Status Tracking:</strong> Automated project status updates based on document changes</li>
+                </ul>
+                
+                <h2 id="ui">User Interface Requirements</h2>
+                <ul>
+                    <li>Minimal, Apple-inspired design system</li>
+                    <li>Keyboard-first navigation and shortcuts</li>
+                    <li>High motion speed optimized for small teams</li>
+                    <li>Accessible design following WCAG guidelines</li>
+                </ul>
+                
+                <h2 id="performance">Performance Requirements</h2>
+                <ul>
+                    <li>Sub-200ms response times for document operations</li>
+                    <li>Real-time collaboration with <100ms latency</li>
+                    <li>Efficient handling of large document sets (1000+ files)</li>
+                </ul>
+                
+                <h2 id="security">Security Requirements</h2>
+                <ul>
+                    <li>End-to-end encryption for sensitive documents</li>
+                    <li>Role-based access control</li>
+                    <li>Audit logging for all document changes</li>
+                    <li>SOC 2 Type II compliance</li>
+                </ul>
+                
+                <h2 id="data-model">Data Model</h2>
+                <ul>
+                    <li>Document versioning with full history</li>
+                    <li>Hierarchical project organization</li>
+                    <li>Tag-based categorization system</li>
+                    <li>Relationship mapping between documents</li>
+                </ul>`
+            },
+            'README.md': {
+                title: 'Synapse README',
+                content: `<h1>Synapse</h1>
+                
+                <p>AI-powered project intelligence for technical teams.</p>
+                
+                <h2>Quick Start</h2>
+                <ol>
+                    <li>Clone the repository</li>
+                    <li>Install dependencies: <code>npm install</code></li>
+                    <li>Start the development server: <code>npm run dev</code></li>
+                    <li>Open <a href="http://localhost:3000">http://localhost:3000</a></li>
+                </ol>
+                
+                <h2>Features</h2>
+                <ul>
+                    <li>📄 Document processing and analysis</li>
+                    <li>🤝 Real-time collaborative editing</li>
+                    <li>🧠 AI-powered context assembly</li>
+                    <li>📊 Automated project status tracking</li>
+                    <li>🎨 Beautiful, minimal interface</li>
+                </ul>
+                
+                <h2>Architecture</h2>
+                <p>Synapse is built with modern web technologies:</p>
+                <ul>
+                    <li><strong>Frontend:</strong> React, TypeScript, Tailwind CSS</li>
+                    <li><strong>Backend:</strong> Node.js, Express, PostgreSQL</li>
+                    <li><strong>AI:</strong> OpenAI GPT-4, LangChain</li>
+                    <li><strong>Infrastructure:</strong> Docker, AWS, Vercel</li>
+                </ul>
+                
+                <h2>Contributing</h2>
+                <p>We welcome contributions! Please read our contributing guidelines and submit pull requests.</p>
+                
+                <h2>License</h2>
+                <p>MIT License - see LICENSE file for details.</p>`
+            },
+            'auxiliary/api-spec.md': {
+                title: 'API Specification',
+                content: `<h1>Synapse API Specification</h1>
+                
+                <h2>Base URL</h2>
+                <p><code>https://api.synapse.dev/v1</code></p>
+                
+                <h2>Authentication</h2>
+                <p>All API requests require authentication via Bearer token:</p>
+                <pre><code>Authorization: Bearer &lt;your-api-key&gt;</code></pre>
+                
+                <h2>Documents</h2>
+                
+                <h3>GET /documents</h3>
+                <p>List all documents in a project.</p>
+                
+                <h3>POST /documents</h3>
+                <p>Create a new document or upload an existing one for processing.</p>
+                
+                <h3>GET /documents/:id</h3>
+                <p>Retrieve a specific document by ID.</p>
+                
+                <h3>PUT /documents/:id</h3>
+                <p>Update a document's content.</p>
+                
+                <h3>DELETE /documents/:id</h3>
+                <p>Delete a document.</p>
+                
+                <h2>Projects</h2>
+                
+                <h3>GET /projects</h3>
+                <p>List all projects.</p>
+                
+                <h3>POST /projects</h3>
+                <p>Create a new project.</p>
+                
+                <h2>AI Processing</h2>
+                
+                <h3>POST /ai/process</h3>
+                <p>Submit a document for AI processing and analysis.</p>
+                
+                <h3>GET /ai/status/:jobId</h3>
+                <p>Check the status of an AI processing job.</p>`
+            },
+            'auxiliary/design-decisions.md': {
+                title: 'Design Decisions',
+                content: `<h1>Design Decisions</h1>
+                
+                <h2>Design Philosophy</h2>
+                <p>Synapse follows Dieter Rams' principles of good design, emphasizing minimalism, functionality, and clarity.</p>
+                
+                <h2>Color System</h2>
+                <ul>
+                    <li><strong>Primary:</strong> Blue (#3b82f6) - Trust and reliability</li>
+                    <li><strong>Success:</strong> Green (#10b981) - Positive actions and status</li>
+                    <li><strong>Warning:</strong> Amber (#f59e0b) - Caution and attention</li>
+                    <li><strong>Danger:</strong> Red (#ef4444) - Errors and destructive actions</li>
+                </ul>
+                
+                <h2>Typography</h2>
+                <p>We use the system font stack for optimal performance and native feel:</p>
+                <ul>
+                    <li>-apple-system (macOS)</li>
+                    <li>BlinkMacSystemFont (macOS)</li>
+                    <li>SF Pro Display (macOS)</li>
+                    <li>system-ui (fallback)</li>
+                    <li>sans-serif (final fallback)</li>
+                </ul>
+                
+                <h2>Spacing</h2>
+                <p>All spacing follows an 8px grid system for consistent visual rhythm.</p>
+                
+                <h2>Motion</h2>
+                <p>Animations are subtle and fast (200ms) to maintain the feeling of high performance.</p>`
+            },
+            'auxiliary/meeting-notes.md': {
+                title: 'Meeting Notes',
+                content: `<h1>Meeting Notes</h1>
+                
+                <h2>Team Sync - January 10, 2025</h2>
+                <p><strong>Attendees:</strong> AC, SF, MK</p>
+                
+                <h3>Agenda</h3>
+                <ul>
+                    <li>Review Q1 roadmap</li>
+                    <li>Discuss UI enhancements</li>
+                    <li>Plan authentication migration</li>
+                </ul>
+                
+                <h3>Key Decisions</h3>
+                <ul>
+                    <li>Move forward with Apple-inspired design system</li>
+                    <li>Prioritize keyboard shortcuts for power users</li>
+                    <li>Begin auth migration next week</li>
+                </ul>
+                
+                <h3>Action Items</h3>
+                <ul>
+                    <li>AC: Complete auth migration plan by Jan 15</li>
+                    <li>SF: Finalize design system components</li>
+                    <li>MK: Review security requirements</li>
+                </ul>
+                
+                <h2>Design Review - January 8, 2025</h2>
+                <p><strong>Attendees:</strong> SF, AC</p>
+                
+                <h3>Topics</h3>
+                <ul>
+                    <li>Reviewed new timeline interface</li>
+                    <li>Discussed workload visualization</li>
+                    <li>Planned task management improvements</li>
+                </ul>
+                
+                <h3>Outcomes</h3>
+                <ul>
+                    <li>Approved timeline design direction</li>
+                    <li>Agreed on integrated workload display</li>
+                    <li>Scheduled user testing for next week</li>
+                </ul>`
+            },
+            'docs/architecture.md': {
+                title: 'Architecture Overview',
+                content: `<h1>Architecture Overview</h1>
+                
+                <h2>System Architecture</h2>
+                <p>Synapse follows a modern, microservices-based architecture designed for scalability and maintainability.</p>
+                
+                <h2>Core Components</h2>
+                
+                <h3>Frontend Application</h3>
+                <ul>
+                    <li><strong>Framework:</strong> React with TypeScript</li>
+                    <li><strong>State Management:</strong> Zustand for global state</li>
+                    <li><strong>Styling:</strong> Custom CSS with design tokens</li>
+                    <li><strong>Build Tool:</strong> Vite for fast development</li>
+                </ul>
+                
+                <h3>Backend Services</h3>
+                <ul>
+                    <li><strong>API Gateway:</strong> Express.js with TypeScript</li>
+                    <li><strong>Document Service:</strong> Handles document CRUD operations</li>
+                    <li><strong>AI Service:</strong> Manages AI processing and analysis</li>
+                    <li><strong>Auth Service:</strong> User authentication and authorization</li>
+                </ul>
+                
+                <h3>Data Layer</h3>
+                <ul>
+                    <li><strong>Primary Database:</strong> PostgreSQL for structured data</li>
+                    <li><strong>Document Store:</strong> S3 for file storage</li>
+                    <li><strong>Cache:</strong> Redis for session and query caching</li>
+                    <li><strong>Search:</strong> Elasticsearch for full-text search</li>
+                </ul>
+                
+                <h2>Infrastructure</h2>
+                <ul>
+                    <li><strong>Container Platform:</strong> Docker with Kubernetes</li>
+                    <li><strong>Cloud Provider:</strong> AWS (EKS, RDS, S3, CloudFront)</li>
+                    <li><strong>CI/CD:</strong> GitHub Actions with automated testing</li>
+                    <li><strong>Monitoring:</strong> DataDog for application and infrastructure monitoring</li>
+                </ul>`
+            },
+            'docs/ai-pipeline.md': {
+                title: 'AI Processing Pipeline',
+                content: `<h1>AI Processing Pipeline</h1>
+                
+                <h2>Overview</h2>
+                <p>The AI pipeline processes documents through multiple stages to extract insights, generate summaries, and enable intelligent collaboration.</p>
+                
+                <h2>Pipeline Stages</h2>
+                
+                <h3>1. Document Ingestion</h3>
+                <ul>
+                    <li>File format detection and parsing</li>
+                    <li>Text extraction and cleaning</li>
+                    <li>Metadata extraction (author, dates, etc.)</li>
+                    <li>Initial content validation</li>
+                </ul>
+                
+                <h3>2. Content Analysis</h3>
+                <ul>
+                    <li>Language detection and processing</li>
+                    <li>Entity recognition (people, projects, dates)</li>
+                    <li>Topic modeling and categorization</li>
+                    <li>Sentiment and tone analysis</li>
+                </ul>
+                
+                <h3>3. Context Assembly</h3>
+                <ul>
+                    <li>Cross-document relationship mapping</li>
+                    <li>Reference resolution and linking</li>
+                    <li>Dependency graph construction</li>
+                    <li>Conflict detection and flagging</li>
+                </ul>
+                
+                <h3>4. Insight Generation</h3>
+                <ul>
+                    <li>Summary generation at multiple levels</li>
+                    <li>Key point extraction</li>
+                    <li>Action item identification</li>
+                    <li>Risk and opportunity detection</li>
+                </ul>
+                
+                <h2>AI Models</h2>
+                <ul>
+                    <li><strong>Primary LLM:</strong> OpenAI GPT-4 for general processing</li>
+                    <li><strong>Embeddings:</strong> OpenAI text-embedding-ada-002</li>
+                    <li><strong>Specialized Models:</strong> Fine-tuned models for domain-specific tasks</li>
+                </ul>
+                
+                <h2>Quality Assurance</h2>
+                <ul>
+                    <li>Multi-stage validation and verification</li>
+                    <li>Human-in-the-loop review for critical decisions</li>
+                    <li>Continuous model performance monitoring</li>
+                    <li>Feedback loop for model improvement</li>
+                </ul>`
+            }
+        };
+
+        function loadFile(filename) {
+            // Update active state
+            document.querySelectorAll('.file-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update breadcrumb
+            const breadcrumb = document.querySelector('.breadcrumb');
+            const lastItem = breadcrumb.lastElementChild;
+            lastItem.textContent = filename;
+            
+            // Load document content
+            const documentView = document.getElementById('documentView');
+            const mockDoc = mockDocuments[filename];
+            
+            if (mockDoc) {
+                documentView.innerHTML = mockDoc.content;
+                // Update content header title
+                const contentTitle = document.querySelector('.content-title');
+                if (contentTitle) {
+                    contentTitle.textContent = mockDoc.title;
+                }
+            } else {
+                documentView.innerHTML = `<h1>${filename}</h1><p>Document content would be loaded here...</p>`;
+            }
+            
+            // Hide diff mode if active
+            hideDiffMode();
+        }
+        
+        function toggleFolder(folderId) {
+            const folder = document.getElementById(folderId + '-folder');
+            if (folder) {
+                folder.style.display = folder.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+        
+        function acceptChange(button) {
+            const diffLine = button.closest('.diff-line');
+            diffLine.style.opacity = '0.5';
+            diffLine.style.transform = 'translateX(8px)';
+            
+            setTimeout(() => {
+                if (diffLine.classList.contains('deletion')) {
+                    diffLine.style.display = 'none';
+                } else {
+                    // Convert addition to normal content
+                    diffLine.classList.remove('diff-line', 'addition');
+                    diffLine.querySelector('.diff-actions').style.display = 'none';
+                }
+            }, 300);
+        }
+        
+        function rejectChange(button) {
+            const diffLine = button.closest('.diff-line');
+            diffLine.style.opacity = '0';
+            diffLine.style.transform = 'translateX(-20px)';
+            
+            setTimeout(() => {
+                diffLine.style.display = 'none';
+            }, 300);
+        }
+        
+        function addChatMessage(text, type) {
+            const messages = document.getElementById('chatMessages');
+            const message = document.createElement('div');
+            message.className = `chat-message ${type}`;
+            message.textContent = text;
+            messages.appendChild(message);
+            messages.scrollTop = messages.scrollHeight;
+            
+            // Announce to screen readers
+            const statusUpdates = document.getElementById('status-updates');
+            if (statusUpdates) {
+                statusUpdates.textContent = text;
+            }
+        }
+        
+        function handleChatInput(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                const input = event.target;
+                const message = input.value.trim();
+                
+                if (message) {
+                    addChatMessage(message, 'user');
+                    input.value = '';
+                    
+                    // Simulate AI response
+                    setTimeout(() => {
+                        addChatMessage('I can help you with that! Let me analyze your request and provide assistance.', 'assistant');
+                    }, 1000);
+                }
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            const hint = document.getElementById('shortcutsHint');
+            
+            if (e.metaKey || e.ctrlKey) {
+                hint.classList.add('show');
+                setTimeout(() => hint.classList.remove('show'), 2000);
+                
+                switch(e.key) {
+                    case 'b':
+                        e.preventDefault();
+                        toggleSidebar();
+                        break;
+                    case 'k':
+                        e.preventDefault();
+                        toggleAI();
+                        break;
+                    case 'n':
+                        e.preventDefault();
+                        showAddDocument();
+                        break;
+                    case 'd':
+                        e.preventDefault();
+                        // Toggle diff mode
+                        const diffView = document.getElementById('diffView');
+                        if (diffView.style.display === 'none' || !diffView.style.display) {
+                            showDiffMode();
+                        } else {
+                            hideDiffMode();
+                        }
+                        break;
+                    case 'Escape':
+                        e.preventDefault();
+                        // Exit diff mode or close AI states
+                        hideDiffMode();
+                        showAIState('chat');
+                        break;
+                }
+            }
+        });
+        
+        // Responsive behavior
+        function handleResize() {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('aiPanel').classList.remove('open');
+            }
+        }
+        
+        window.addEventListener('resize', handleResize);
+        handleResize();
+    </script>
+</body>
+</html>

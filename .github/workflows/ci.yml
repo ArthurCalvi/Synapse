@@ -1,0 +1,274 @@
+name: Synapse CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  # Handle branch creation/deletion for Supabase integration
+  create:
+  delete:
+
+env:
+  NODE_VERSION: '18'
+  SUPABASE_CLI_VERSION: 'latest'
+
+jobs:
+  # ========================================
+  # Test & Quality Checks
+  # ========================================
+  test:
+    name: Test & Quality Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Run linting
+        run: npm run lint
+        
+      - name: Run type checking
+        run: npm run type-check
+        
+      - name: Run unit tests
+        run: npm run test
+        
+      - name: Build application
+        run: npm run build
+        env:
+          # Use fake values for build test
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: fake_key_for_build_test
+
+  # ========================================
+  # Supabase Preview Branch Management
+  # ========================================
+  manage-preview-branches:
+    name: Manage Supabase Preview Branches
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    needs: test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+          
+      - name: Create Preview Branch
+        if: github.event.action == 'opened' || github.event.action == 'synchronize'
+        run: |
+          BRANCH_NAME="pr-${{ github.event.number }}"
+          echo "Creating/updating preview branch: $BRANCH_NAME"
+          
+          # Create preview branch (will skip if exists)
+          supabase branches create $BRANCH_NAME --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} || echo "Branch may already exist"
+          
+          # Apply migrations to preview branch
+          supabase db push --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --branch $BRANCH_NAME
+          
+          # Deploy functions to preview branch
+          supabase functions deploy --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --branch $BRANCH_NAME
+          
+          echo "Preview environment ready at: https://$BRANCH_NAME.${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          
+      - name: Cleanup Preview Branch
+        if: github.event.action == 'closed'
+        run: |
+          BRANCH_NAME="pr-${{ github.event.number }}"
+          echo "Cleaning up preview branch: $BRANCH_NAME"
+          supabase branches delete $BRANCH_NAME --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} || echo "Branch may not exist"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+  # ========================================
+  # Deploy to Main Environments
+  # ========================================
+  deploy:
+    name: Deploy to Environment
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    needs: test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+          
+      - name: Deploy to Development
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          echo "🚀 Deploying to development environment..."
+          echo "Note: With GitHub integration, Supabase will auto-deploy migrations and functions"
+          echo "This job provides additional validation and logging"
+          
+          # Validate deployment
+          supabase migration list --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --branch development
+          
+          echo "✅ Development deployment validated"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          
+      - name: Deploy to Production  
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "🚀 Deploying to production environment..."
+          echo "Note: With GitHub integration, Supabase will auto-deploy migrations and functions"
+          echo "This job provides additional validation and logging"
+          
+          # Validate deployment
+          supabase migration list --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
+          
+          echo "✅ Production deployment validated"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+  # ========================================
+  # Health Checks & Validation
+  # ========================================
+  health-check:
+    name: Environment Health Checks
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    needs: [deploy]
+    steps:
+      - name: Wait for Supabase GitHub integration deployment
+        run: sleep 45
+        
+      - name: Determine environment
+        id: env
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
+            echo "branch_name=main" >> $GITHUB_OUTPUT
+          else
+            echo "environment=development" >> $GITHUB_OUTPUT
+            echo "branch_name=development" >> $GITHUB_OUTPUT
+          fi
+        
+      - name: Check Supabase Health
+        run: |
+          ENV="${{ steps.env.outputs.environment }}"
+          BRANCH="${{ steps.env.outputs.branch_name }}"
+          
+          echo "🔍 Checking Supabase $ENV health..."
+          
+          # For development branch, check the development branch URL
+          if [[ "$BRANCH" == "development" ]]; then
+            BASE_URL="https://development-${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co"
+          else
+            BASE_URL="https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co"
+          fi
+          
+          # Check if Supabase is responding
+          response=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/rest/v1/" -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" || echo "000")
+          if [ "$response" = "200" ] || [ "$response" = "400" ]; then
+            echo "✅ Supabase $ENV API healthy (HTTP $response)"
+          else
+            echo "❌ Supabase $ENV API unhealthy (HTTP $response)"
+            exit 1
+          fi
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+  # ========================================
+  # Notifications
+  # ========================================
+  notify:
+    name: Send Notifications
+    runs-on: ubuntu-latest
+    if: always() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    needs: [test, deploy, health-check]
+    steps:
+      - name: Determine deployment status and environment
+        id: status
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            ENV="production"
+            ENV_EMOJI="🚀"
+          else
+            ENV="development"
+            ENV_EMOJI="🔧"
+          fi
+          
+          if [[ "${{ needs.test.result }}" == "success" && "${{ needs.deploy.result }}" == "success" && "${{ needs.health-check.result }}" == "success" ]]; then
+            echo "status=success" >> $GITHUB_OUTPUT
+            echo "message=$ENV_EMOJI $ENV deployment successful" >> $GITHUB_OUTPUT
+          else
+            echo "status=failure" >> $GITHUB_OUTPUT
+            echo "message=❌ $ENV deployment failed" >> $GITHUB_OUTPUT
+          fi
+          echo "environment=$ENV" >> $GITHUB_OUTPUT
+          
+      - name: Send Slack notification
+        if: ${{ secrets.SLACK_WEBHOOK_URL && github.ref == 'refs/heads/main' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"${{ steps.status.outputs.message }}\\n\\nCommit: \`${{ github.sha }}\`\\nAuthor: ${{ github.actor }}\\nBranch: ${{ github.ref_name }}\"}" \
+            "$SLACK_WEBHOOK_URL"
+            
+      - name: Add deployment comment to PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+            const comment = `🚀 **Preview Environment Ready!**
+            
+            Your changes have been deployed to a preview branch:
+            - **Database**: \`pr-${prNumber}\` branch
+            - **Preview URL**: Available once Vercel deployment completes
+            
+            The preview environment includes:
+            - ✅ Database schema migrations
+            - ✅ Edge Functions
+            - ✅ All your changes isolated from production
+            
+            Preview branches are automatically cleaned up when the PR is closed.`;
+            
+            github.rest.issues.createComment({
+              issue_number: prNumber,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  # ========================================
+  # Security Scan (Optional)
+  # ========================================
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Run npm audit
+        run: |
+          npm audit --audit-level high
+          
+      - name: Run Snyk security scan
+        if: ${{ secrets.SNYK_TOKEN }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          npx snyk test --severity-threshold=high
