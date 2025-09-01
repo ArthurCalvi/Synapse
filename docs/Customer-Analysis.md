@@ -1,13 +1,15 @@
 # Ideal Customer Profile (ICP)
 
 ## Overview
-Synapse targets small, fast-moving teams that need project context managed for them, not by them.
-The tool centralizes decisions, tasks, and requirements in one place and makes that context available to AI agents.
+Synapse targets small, cross-functional teams where **AI-mediated collaboration** prevents coordination breakdowns between designers, developers, and PMs.
+The platform eliminates the "human context router" role by helping different roles understand each other's constraints through intelligent document collaboration.
 
 ## Anchor Persona
-- Head of GenAI / Technical Lead running POCs and prototypes across multiple stakeholders.
-- Example: Head of GenAI for Transformation at DxO Labs collaborating with rotating design, product, and engineering partners.
-- Pain: Adapting to many team styles and tools, context scattered across Docs/Notion/Slides/Jira/Slack, and no appetite for heavy process.
+**Technical Leader as Cross-Role Coordinator**
+- CTO/Tech Lead managing designer ↔ developer ↔ PM collaboration
+- Example: Head of GenAI coordinating rotating teams across design, product, and engineering
+- **Core Pain**: Spending 10+ hours/week translating constraints between roles instead of building
+- **AI-Mediated Solution**: Platform helps each role understand others' limitations automatically
 
 ## Primary Segments
 - Founders in incubators and accelerators: Entrepreneur First, YC, Station F, and similar ecosystems.

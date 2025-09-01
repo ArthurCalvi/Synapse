@@ -1,114 +1,111 @@
 # 📚 Synapse Documentation
 
-## 🧭 How to Use This Documentation
+## 🧭 Quick Navigation
 
-### For Setup & Development
-1. **Start here**: [Main README](../README.md) - Single source of truth for setup
-2. **Having issues?** Check troubleshooting guides below
-3. **Need implementation details?** Dive into specific folders
+### 📄 **Core Documents**
+1. **[Product Requirements Document](./Synapse-PRD.md)** - Complete product specification
+   - Vision, features, technical architecture
+   - Implementation phases and timelines  
+   - Business strategy and pricing
+2. **[Customer Analysis](./Customer-Analysis.md)** - Target market and user personas
 
-### For Understanding the Product
-1. **[Product Requirements](./Synapse-PRD.md)** - What we're building and why
-2. **[Architecture](./Architecture.md)** - How the system works
-3. **[Business Strategy](./Business.md)** - Market positioning and pricing
+### 🔧 **Development Setup**
+1. **[Development Setup Guide](./development/setup.md)** - Complete development environment setup
+2. **[GitHub App Configuration](./development/github-app.md)** - Step-by-step GitHub integration
+3. **[Environment Management](./development/environments.md)** - Supabase + Vercel workflow
+4. **[Unified Authorization](./integrations/unified-auth.md)** - Security and access control
+
+### 📁 **Code Examples**
+- **[GitHub Integration Examples](../examples/github-integration/)** - TypeScript implementation examples
 
 ## 🚨 Common Issues → Quick Solutions
 
 | Problem | Solution |
 |---------|----------|
-| 🔧 **Setup not working** | Follow [Main README](../README.md) setup steps |
-| 🪝 **GitHub webhook issues** | Check [GitHub Integration](./github-integration/README.md) |
-| 🚀 **Vercel deployment failed** | See [Vercel Setup Guide](./development/vercel-setup.md) |
-| 🗃️ **Database migration problems** | Follow practices in [AGENTS.md](../AGENTS.md) |
-| 🌐 **Environment variables missing** | Review [Environment Setup](./development/environments.md) |
-
-## 📁 Documentation Structure
-
-```
-📂 docs/
-├── 📄 README.md (this file)        # Documentation navigation
-├── 📄 Synapse-PRD.md              # Product requirements
-├── 📄 Implementation-Plan.md       # Development roadmap
-├── 📄 Architecture.md              # System overview
-├── 📄 Business.md                  # Strategy & pricing
-├── 📄 AI-Contract.md               # Living documentation concept
-├── 📄 UI-Specs.md                  # Interface specifications
-├── 📄 Ideal-Customer-Profile.md    # Target audience
-├── 📂 github-integration/          # 🔥 Complete GitHub setup
-│   ├── README.md                   # Step-by-step instructions
-│   ├── webhook-handler.ts          # Event processing code
-│   ├── setup-handler.ts            # Post-install flow
-│   └── api-handler.ts              # Repository operations
-├── 📂 development/                 # 🔧 Environment setup
-│   ├── environments.md             # Supabase branching workflow
-│   ├── vercel-setup.md             # Complete Vercel guide
-│   └── deployment.md               # CI/CD pipeline
-├── 📂 ai-pipeline/                 # 🤖 AI processing
-│   └── overview.md                 # Document processing chain
-├── 📂 database/                    # 🗃️ Database
-│   └── schema.md                   # PostgreSQL structure
-└── 📂 integrations/                # 🔗 External services
-    └── unified-auth.md             # Authentication strategy
-```
+| 🔧 **Setup not working** | Follow [Setup Guide](./development/setup.md) |
+| 🪝 **GitHub webhook issues** | Check [GitHub App Config](./development/github-app.md) |
+| 🚀 **Deployment problems** | Review [Environment Guide](./development/environments.md) |
+| 🌐 **Auth/permissions** | See [Unified Auth](./integrations/unified-auth.md) |
 
 ## 🎯 Documentation by Use Case
 
-### 🚀 "I want to get started"
-1. [Main README](../README.md) - Complete setup guide
-2. [Implementation Plan](./Implementation-Plan.md) - Development phases
+### 🚀 "I want to understand Synapse"
+1. [Product Requirements](./Synapse-PRD.md) - What we're building and why
+2. [Customer Analysis](./Customer-Analysis.md) - Who we're building for
 
-### 🔧 "I'm having setup issues"  
-1. [GitHub Integration](./github-integration/README.md) - Webhook and app setup
-2. [Vercel Setup Guide](./development/vercel-setup.md) - Deployment troubleshooting
-3. [Environment Setup](./development/environments.md) - Supabase configuration
+### 🔧 "I want to start developing"  
+1. [Development Setup](./development/setup.md) - Environment configuration
+2. [GitHub App Guide](./development/github-app.md) - Integration setup
+3. [Code Examples](../examples/github-integration/) - Implementation reference
 
-### 🧠 "I want to understand how it works"
-1. [Product Requirements](./Synapse-PRD.md) - Core functionality
-2. [Architecture](./Architecture.md) - System design
-3. [AI Pipeline](./ai-pipeline/overview.md) - Document processing
-
-### 💼 "I need business context"  
-1. [Business Strategy](./Business.md) - Pricing and positioning
-2. [Customer Profile](./Ideal-Customer-Profile.md) - Target market
-3. [AI Contract Philosophy](./AI-Contract.md) - Core concept
-
-### 👨‍💻 "I'm developing features"
-1. [Database Schema](./database/schema.md) - Data structure
-2. [UI Specifications](./UI-Specs.md) - Interface design
-3. [Migration Best Practices](../AGENTS.md) - Development guidelines
+### 🛡️ "I need security/architecture details"
+1. [Technical Architecture](./Synapse-PRD.md#technical-architecture) - Database, infrastructure
+2. [Unified Authorization](./integrations/unified-auth.md) - Security model
 
 ## ⚡ Quick Commands
 
 ```bash
 # Setup & Development
-./scripts/setup-dev.sh              # Initial setup
-npm run dev                         # Start development
+./scripts/setup-dev.sh              # Complete environment setup
+npm run dev                         # Start development server
 open test-interface.html            # Test GitHub integration
 
 # Supabase
 supabase link --project-ref <ref>   # Connect to project
 supabase db push --branch development  # Deploy to dev branch
-supabase functions deploy           # Deploy all functions
+supabase functions deploy           # Deploy edge functions
 
 # Vercel  
 vercel env pull .env.local          # Sync environment variables
 vercel --prod                       # Deploy to production
 ```
 
-## ✅ Success Checklist
+## ✅ Development Checklist
 
 **Phase 1 (GitHub Integration)**:
-- [ ] GitHub App installed and working
-- [ ] Webhook events received
-- [ ] Can read/write files via test interface  
+- [ ] GitHub App created and installed
+- [ ] Webhook events received and processed
+- [ ] File read/write operations working
+- [ ] Supabase database connected
 - [ ] Vercel deployments successful
-- [ ] Database migrations working
 
-**Phase 2 (Next.js App)**:
-- [ ] Authentication flow working
-- [ ] Project dashboard functional
-- [ ] Document upload working
-- [ ] AI pipeline integrated
+**Phase 2 (Next.js Application)**:
+- [ ] Authentication flow functional
+- [ ] Project dashboard displaying repos
+- [ ] Document editor with three-panel layout
+- [ ] AI panel integration working
+
+**Phase 3 (AI Pipeline)**:
+- [ ] Document upload to Supabase Storage
+- [ ] AI processing chain operational
+- [ ] Alignment interface generating questions
+- [ ] GitHub commits from approved changes
+
+## 📂 Documentation Structure
+
+The documentation has been streamlined to focus on essential information:
+
+```
+📂 docs/
+├── 📄 README.md                    # This navigation file
+├── 📄 Synapse-PRD.md              # Complete product specification
+├── 📄 Customer-Analysis.md        # Target market and personas
+├── 📂 development/                # Development setup and workflows
+│   ├── setup.md                   # Complete development setup
+│   ├── github-app.md              # GitHub App configuration  
+│   ├── environments.md            # Supabase + Vercel workflow
+│   ├── vercel-setup.md            # Vercel integration details
+│   └── deployment.md              # CI/CD pipeline
+├── 📂 integrations/               # External service integrations
+│   └── unified-auth.md            # Authentication and authorization
+└── 📄 SynapsePitchDeck.key        # Business presentation
+
+📂 examples/                       # Code examples and templates
+└── 📂 github-integration/         # GitHub integration code examples
+    ├── webhook-handler.ts
+    ├── setup-handler.ts
+    └── api-handler.ts
+```
 
 ## 🆘 Still Stuck?
 
@@ -124,10 +121,10 @@ vercel --prod                       # Deploy to production
    ```
 
 3. **Test step by step**:
-   - Use `test-interface.html` to isolate GitHub issues
-   - Test environment variables with simple API routes
-   - Check database connectivity in Supabase dashboard
+   - Use `test-interface.html` for GitHub integration
+   - Check environment variables with simple API routes
+   - Verify database connectivity in Supabase dashboard
 
 ---
 
-**📝 Note**: The main [README](../README.md) is your single source of truth for setup. This documentation provides deeper context and troubleshooting.
+**📝 Note**: This documentation provides the essential information for understanding and developing Synapse. The [Product Requirements Document](./Synapse-PRD.md) is your single source of truth for the complete product specification.

@@ -12,9 +12,15 @@ This is a documentation-first repository currently in the planning phase. The co
 
 ## Development Commands
 
-Currently documentation-only repository. When code is added:
+### Current Commands
 - **Documentation Linting**: `markdownlint docs/**/*.md README.md`
 - **Link Checking**: `npx markdown-link-check README.md`
+- **Setup Development**: `./scripts/setup-dev.sh`
+
+### Main Development Commands (After Setup)
+- **Local Development**: `npm run dev`
+- **Build & Test**: `npm run build && npm run test && npm run lint`
+- **Supabase Status**: `supabase status && supabase branches list`
 
 ## Technology Stack (Planned)
 
@@ -102,6 +108,140 @@ Four-stage pipeline with retry logic:
 5. **GitHub Permissions**: Documented rationale for Contents R/W access
 6. **Tool Versions**: Updated Claude text_editor tool versions
 
+## Development Workflow
+
+### Feature Development Process
+
+**ALWAYS follow this 5-step process when developing new features:**
+
+#### Step 1: Start New Feature
+```bash
+# Start from latest develop branch
+git checkout develop && git pull origin develop
+
+# Create descriptive feature branch
+git checkout -b feature/descriptive-name
+git push origin feature/descriptive-name
+```
+
+**What happens automatically:**
+- GitHub Actions creates isolated preview Supabase branch (`pr-{number}`)
+- Complete database copy for safe experimentation
+- Edge Functions deployed to preview environment
+
+#### Step 2: Develop & Test in Isolation
+```bash
+# Make code changes
+# Create database migrations if needed:
+supabase migration new descriptive_migration_name
+
+# Push changes - applies to preview branch only
+git add . && git commit -m "feat: descriptive commit message"
+git push origin feature/descriptive-name
+```
+
+**Testing in preview environment:**
+- Database: `pr-{number}` branch (completely isolated)
+- URL: `https://pr-{number}-PROJECT-REF.supabase.co`
+- Break things freely - no impact on other environments
+
+#### Step 3: Create Pull Request
+- Create PR from feature branch to `develop`
+- Team reviews changes in isolated preview environment
+- CI/CD runs full test suite automatically
+
+#### Step 4: Integration Testing (Development Environment)
+- After PR approval, merge to `develop`
+- Changes auto-deploy to development environment
+- Test integration with other team features
+
+#### Step 5: Production Deployment
+- Create PR from `develop` to `main`
+- After approval, merge triggers production deployment
+- Real users get your feature
+
+### CLI Usage Guidelines
+
+**Supabase CLI Commands:**
+```bash
+# Branch management
+supabase branches list                    # View all environments
+supabase branches create branch-name      # Create new branch
+supabase branches delete branch-name      # Clean up old branches
+
+# Database operations  
+supabase migration new migration-name     # Create migration
+supabase db push --branch branch-name     # Apply migrations
+supabase db diff --file=migration-name    # Generate migration from changes
+supabase db reset                         # Reset local database
+
+# Function management
+supabase functions deploy                 # Deploy all functions
+supabase functions deploy function-name   # Deploy specific function
+supabase functions serve                  # Test functions locally
+
+# Project management
+supabase link --project-ref PROJECT-REF  # Link to Supabase project
+supabase status                          # Check local status
+```
+
+**GitHub CLI Commands:**
+```bash
+# Repository operations
+gh repo view                             # View repository info
+gh pr create --title "Title" --body "Description"  # Create pull request
+gh pr list                               # List open pull requests  
+gh pr merge PR-NUMBER                    # Merge pull request
+
+# Branch operations
+gh pr checkout PR-NUMBER                 # Checkout PR locally
+gh pr view PR-NUMBER                     # View PR details
+gh pr review PR-NUMBER --approve         # Approve PR
+
+# Issue tracking
+gh issue create --title "Title" --body "Description"
+gh issue list                            # List open issues
+gh issue view ISSUE-NUMBER               # View issue details
+```
+
+### CLI Documentation Resource
+
+**If unsure about CLI commands, use MCP Context7:**
+- For Supabase CLI: Ask about `/supabase/cli` documentation
+- For GitHub CLI: Ask about `/cli/cli` documentation  
+- Get up-to-date command syntax and examples
+- Learn advanced usage patterns and best practices
+
+Example: "How do I create a Supabase branch with seed data using MCP Context7?"
+
+### Development Rules & Best Practices
+
+**Branch Naming:**
+- `feature/user-authentication` ✅
+- `fix/login-bug-critical` ✅  
+- `docs/update-api-guide` ✅
+- `awesome-stuff` ❌
+
+**Migration Best Practices:**
+- Always test migrations in preview branch first
+- Use descriptive migration names
+- Include rollback considerations
+- Add indexes for performance
+- Use proper PostgreSQL data types
+
+**Commit Message Format:**
+- `feat: add user authentication system`
+- `fix: resolve login timeout issue`
+- `docs: update API documentation`
+- `refactor: optimize database queries`
+
+**Never Do:**
+- Push directly to `main` or `develop` branches
+- Skip the preview environment testing
+- Commit secrets or environment variables
+- Delete production or development branches
+- Deploy without running tests first
+
 ## Testing Strategy
 
 When implementing:
@@ -111,3 +251,5 @@ When implementing:
 - Use normalized schema v2 for all development
 - Test unified authorization service flows
 - Use Vercel preview deployments for integration testing
+- **Always test database migrations in preview branch first**
+- **Use preview environments for stakeholder demos**

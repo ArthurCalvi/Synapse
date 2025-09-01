@@ -1,0 +1,74 @@
+{
+  "environments": {
+    "production": {
+      "branch": "main",
+      "supabase_branch": "main",
+      "vercel_env": "production",
+      "description": "Live production environment for real users"
+    },
+    "development": {
+      "branch": "develop", 
+      "supabase_branch": "development",
+      "vercel_env": "preview",
+      "description": "Stable development environment for team integration"
+    },
+    "preview": {
+      "branch": "feature/*",
+      "supabase_branch": "pr-{number}",
+      "vercel_env": "preview", 
+      "description": "Ephemeral preview environments for isolated feature development"
+    }
+  },
+  "environment_variables": {
+    "required": [
+      {
+        "name": "NEXT_PUBLIC_SUPABASE_URL",
+        "description": "Supabase project URL (environment-specific)",
+        "format": "https://{branch-prefix-}{project-ref}.supabase.co"
+      },
+      {
+        "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY", 
+        "description": "Supabase anonymous/public key",
+        "format": "eyJ... (JWT token)"
+      }
+    ],
+    "optional": [
+      {
+        "name": "SUPABASE_SERVICE_ROLE_KEY",
+        "description": "Supabase service role key (for server-side operations)",
+        "format": "eyJ... (JWT token)"
+      },
+      {
+        "name": "NEXT_PUBLIC_APP_URL",
+        "description": "Application base URL (for callbacks and redirects)",
+        "format": "https://your-app.vercel.app"
+      }
+    ]
+  },
+  "deployment_strategy": {
+    "production": {
+      "trigger": "push to main",
+      "auto_deploy": true,
+      "protection": true,
+      "domains": ["your-domain.com"]
+    },
+    "preview": {
+      "trigger": "push to any branch",
+      "auto_deploy": true,
+      "protection": false,
+      "cleanup": "automatic on branch deletion"
+    }
+  },
+  "integration_points": {
+    "supabase": {
+      "branch_mapping": "1:1 mapping between Git branches and Supabase branches",
+      "environment_variables": "Dynamic based on Supabase branch URLs",
+      "functions": "Edge Functions deployed per branch"
+    },
+    "github_actions": {
+      "coordination": "GitHub Actions orchestrates both Supabase and Vercel deployments",
+      "health_checks": "Full-stack health validation after deployment",
+      "notifications": "PR comments with environment details"
+    }
+  }
+}

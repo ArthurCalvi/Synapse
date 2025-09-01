@@ -1,8 +1,8 @@
-# GitHub Integration Implementation Guide
+# GitHub App Setup Guide
 
 ## Overview
 
-This guide provides step-by-step instructions to implement and test the GitHub integration for Synapse.
+Step-by-step instructions to implement and test the GitHub integration for Synapse.
 
 ## Prerequisites
 
@@ -78,7 +78,7 @@ CREATE INDEX idx_events_delivery ON github_events(delivery_id);
 supabase functions new github-webhook
 ```
 
-Copy the webhook handler code from `./webhook-handler.ts`
+Copy the webhook handler code from `/examples/github-integration/webhook-handler.ts`
 
 ### 2.2 Setup Callback
 
@@ -86,7 +86,7 @@ Copy the webhook handler code from `./webhook-handler.ts`
 supabase functions new github-setup
 ```
 
-Copy the setup handler code from `./setup-handler.ts`
+Copy the setup handler code from `/examples/github-integration/setup-handler.ts`
 
 ### 2.3 API Handler
 
@@ -94,7 +94,7 @@ Copy the setup handler code from `./setup-handler.ts`
 supabase functions new github-api
 ```
 
-Copy the API handler code from `./api-handler.ts`
+Copy the API handler code from `/examples/github-integration/api-handler.ts`
 
 ## Step 3: Deploy Functions
 

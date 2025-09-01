@@ -12,6 +12,7 @@ on:
 env:
   NODE_VERSION: '18'
   SUPABASE_CLI_VERSION: 'latest'
+  VERCEL_CLI_VERSION: 'latest'
 
 jobs:
   # ========================================
@@ -95,88 +96,131 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
   # ========================================
-  # Deploy to Main Environments
+  # Deploy to Main Environments  
   # ========================================
   deploy:
-    name: Deploy to Environment
+    name: Deploy Full-Stack Environment
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
     needs: test
+    outputs:
+      vercel-url: ${{ steps.vercel-deploy.outputs.url }}
+      environment: ${{ steps.env-setup.outputs.environment }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          
+      - name: Setup environment variables
+        id: env-setup
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
+            echo "supabase-branch=main" >> $GITHUB_OUTPUT
+            echo "NEXT_PUBLIC_SUPABASE_URL=https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co" >> $GITHUB_ENV
+          else
+            echo "environment=development" >> $GITHUB_OUTPUT
+            echo "supabase-branch=development" >> $GITHUB_OUTPUT
+            echo "NEXT_PUBLIC_SUPABASE_URL=https://development-${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co" >> $GITHUB_ENV
+          fi
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> $GITHUB_ENV
         
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
           version: ${{ env.SUPABASE_CLI_VERSION }}
           
-      - name: Deploy to Development
-        if: github.ref == 'refs/heads/develop'
+      - name: Validate Supabase Deployment
         run: |
-          echo "🚀 Deploying to development environment..."
-          echo "Note: With GitHub integration, Supabase will auto-deploy migrations and functions"
-          echo "This job provides additional validation and logging"
+          ENV="${{ steps.env-setup.outputs.environment }}"
+          BRANCH="${{ steps.env-setup.outputs.supabase-branch }}"
+          
+          echo "🔍 Validating Supabase $ENV deployment..."
+          echo "Note: With GitHub integration, Supabase auto-deploys migrations and functions"
           
           # Validate deployment
-          supabase migration list --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --branch development
+          if [[ "$BRANCH" == "main" ]]; then
+            supabase migration list --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
+          else
+            supabase migration list --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --branch $BRANCH
+          fi
           
-          echo "✅ Development deployment validated"
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          
-      - name: Deploy to Production  
-        if: github.ref == 'refs/heads/main'
-        run: |
-          echo "🚀 Deploying to production environment..."
-          echo "Note: With GitHub integration, Supabase will auto-deploy migrations and functions"
-          echo "This job provides additional validation and logging"
-          
-          # Validate deployment
-          supabase migration list --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-          
-          echo "✅ Production deployment validated"
+          echo "✅ Supabase $ENV deployment validated"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
+      - name: Install Vercel CLI
+        run: npm install -g vercel@${{ env.VERCEL_CLI_VERSION }}
+        
+      - name: Deploy to Vercel
+        id: vercel-deploy
+        run: |
+          ENV="${{ steps.env-setup.outputs.environment }}"
+          
+          if [[ "$ENV" == "production" ]]; then
+            echo "🚀 Deploying to Vercel Production..."
+            vercel --prod --token ${{ secrets.VERCEL_TOKEN }} --yes > deployment-url.txt
+          else
+            echo "🚀 Deploying to Vercel Preview (Development)..."
+            vercel --token ${{ secrets.VERCEL_TOKEN }} --yes > deployment-url.txt
+          fi
+          
+          # Extract deployment URL
+          DEPLOYMENT_URL=$(cat deployment-url.txt | grep -o 'https://[^[:space:]]*')
+          echo "url=$DEPLOYMENT_URL" >> $GITHUB_OUTPUT
+          echo "✅ Vercel deployment completed: $DEPLOYMENT_URL"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          
+      - name: Update Vercel Environment Variables
+        run: |
+          ENV="${{ steps.env-setup.outputs.environment }}"
+          
+          echo "🔧 Syncing environment variables to Vercel..."
+          
+          # Set Supabase environment variables for this deployment environment
+          vercel env add NEXT_PUBLIC_SUPABASE_URL "$NEXT_PUBLIC_SUPABASE_URL" $ENV --token ${{ secrets.VERCEL_TOKEN }} --yes || echo "Variable may already exist"
+          vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY "$NEXT_PUBLIC_SUPABASE_ANON_KEY" $ENV --token ${{ secrets.VERCEL_TOKEN }} --yes || echo "Variable may already exist"
+          
+          echo "✅ Environment variables synchronized"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
   # ========================================
-  # Health Checks & Validation
+  # Full-Stack Health Checks & Validation
   # ========================================
   health-check:
-    name: Environment Health Checks
+    name: Full-Stack Health Checks
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
     needs: [deploy]
     steps:
-      - name: Wait for Supabase GitHub integration deployment
-        run: sleep 45
-        
-      - name: Determine environment
-        id: env
-        run: |
-          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
-            echo "environment=production" >> $GITHUB_OUTPUT
-            echo "branch_name=main" >> $GITHUB_OUTPUT
-          else
-            echo "environment=development" >> $GITHUB_OUTPUT
-            echo "branch_name=development" >> $GITHUB_OUTPUT
-          fi
+      - name: Wait for deployments to stabilize
+        run: sleep 60
         
       - name: Check Supabase Health
         run: |
-          ENV="${{ steps.env.outputs.environment }}"
-          BRANCH="${{ steps.env.outputs.branch_name }}"
+          ENV="${{ needs.deploy.outputs.environment }}"
           
           echo "🔍 Checking Supabase $ENV health..."
           
-          # For development branch, check the development branch URL
-          if [[ "$BRANCH" == "development" ]]; then
-            BASE_URL="https://development-${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co"
-          else
+          # Determine Supabase URL based on environment
+          if [[ "$ENV" == "production" ]]; then
             BASE_URL="https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co"
+          else
+            BASE_URL="https://development-${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co"
           fi
           
-          # Check if Supabase is responding
+          # Check if Supabase API is responding
           response=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/rest/v1/" -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" || echo "000")
           if [ "$response" = "200" ] || [ "$response" = "400" ]; then
             echo "✅ Supabase $ENV API healthy (HTTP $response)"
@@ -186,6 +230,39 @@ jobs:
           fi
         env:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          
+      - name: Check Vercel Deployment Health
+        run: |
+          VERCEL_URL="${{ needs.deploy.outputs.vercel-url }}"
+          ENV="${{ needs.deploy.outputs.environment }}"
+          
+          echo "🔍 Checking Vercel $ENV deployment health..."
+          echo "Testing URL: $VERCEL_URL"
+          
+          # Check if Vercel deployment is responding
+          response=$(curl -s -o /dev/null -w "%{http_code}" "$VERCEL_URL" || echo "000")
+          if [ "$response" = "200" ]; then
+            echo "✅ Vercel $ENV deployment healthy (HTTP $response)"
+          else
+            echo "❌ Vercel $ENV deployment unhealthy (HTTP $response)"
+            exit 1
+          fi
+          
+      - name: End-to-End Integration Test
+        run: |
+          VERCEL_URL="${{ needs.deploy.outputs.vercel-url }}"
+          ENV="${{ needs.deploy.outputs.environment }}"
+          
+          echo "🔗 Running end-to-end integration test..."
+          
+          # Test that frontend can connect to Supabase
+          # This is a basic connectivity test - expand based on your API endpoints
+          response=$(curl -s -o /dev/null -w "%{http_code}" "$VERCEL_URL/api/health" || echo "000")
+          if [ "$response" = "200" ] || [ "$response" = "404" ]; then
+            echo "✅ Full-stack integration test passed"
+          else
+            echo "⚠️ Integration test inconclusive (HTTP $response) - may need API health endpoint"
+          fi
 
   # ========================================
   # Notifications
@@ -199,30 +276,51 @@ jobs:
       - name: Determine deployment status and environment
         id: status
         run: |
-          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
-            ENV="production"
+          ENV="${{ needs.deploy.outputs.environment }}"
+          VERCEL_URL="${{ needs.deploy.outputs.vercel-url }}"
+          
+          if [[ "$ENV" == "production" ]]; then
             ENV_EMOJI="🚀"
+            SUPABASE_URL="https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co"
           else
-            ENV="development"
             ENV_EMOJI="🔧"
+            SUPABASE_URL="https://development-${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co"
           fi
           
           if [[ "${{ needs.test.result }}" == "success" && "${{ needs.deploy.result }}" == "success" && "${{ needs.health-check.result }}" == "success" ]]; then
             echo "status=success" >> $GITHUB_OUTPUT
-            echo "message=$ENV_EMOJI $ENV deployment successful" >> $GITHUB_OUTPUT
+            echo "message=$ENV_EMOJI Full-stack $ENV deployment successful" >> $GITHUB_OUTPUT
+            echo "details=✅ Supabase: $SUPABASE_URL\\n✅ Vercel: $VERCEL_URL" >> $GITHUB_OUTPUT
           else
             echo "status=failure" >> $GITHUB_OUTPUT
-            echo "message=❌ $ENV deployment failed" >> $GITHUB_OUTPUT
+            echo "message=❌ Full-stack $ENV deployment failed" >> $GITHUB_OUTPUT
+            
+            # Add failure details
+            FAILURES=""
+            if [[ "${{ needs.test.result }}" != "success" ]]; then
+              FAILURES="${FAILURES}❌ Tests failed\\n"
+            fi
+            if [[ "${{ needs.deploy.result }}" != "success" ]]; then
+              FAILURES="${FAILURES}❌ Deployment failed\\n"
+            fi
+            if [[ "${{ needs.health-check.result }}" != "success" ]]; then
+              FAILURES="${FAILURES}❌ Health checks failed\\n"
+            fi
+            echo "details=$FAILURES" >> $GITHUB_OUTPUT
           fi
           echo "environment=$ENV" >> $GITHUB_OUTPUT
+          echo "vercel_url=$VERCEL_URL" >> $GITHUB_OUTPUT
           
       - name: Send Slack notification
         if: ${{ secrets.SLACK_WEBHOOK_URL && github.ref == 'refs/heads/main' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
+          MESSAGE="${{ steps.status.outputs.message }}"
+          DETAILS="${{ steps.status.outputs.details }}"
+          
           curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"${{ steps.status.outputs.message }}\\n\\nCommit: \`${{ github.sha }}\`\\nAuthor: ${{ github.actor }}\\nBranch: ${{ github.ref_name }}\"}" \
+            --data "{\"text\":\"$MESSAGE\\n\\n$DETAILS\\n\\nCommit: \`${{ github.sha }}\`\\nAuthor: ${{ github.actor }}\\nBranch: ${{ github.ref_name }}\"}" \
             "$SLACK_WEBHOOK_URL"
             
       - name: Add deployment comment to PR

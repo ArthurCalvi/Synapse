@@ -104,12 +104,23 @@ supabase secrets set GH_PRIVATE_KEY="<your-dev-private-key>"
 supabase secrets set GH_WEBHOOK_SECRET=<your-dev-webhook-secret>
 ```
 
-### Step 4: Vercel Setup
+### Step 4: Vercel Integration (Automated)
 
-1. **Import project** to Vercel from GitHub
-2. **Set production branch**: `main`  
-3. **Enable preview deployments**: for `develop` branch
-4. **Configure environment variables** (see `docs/development/vercel-setup.md`)
+The setup script now includes full Vercel integration:
+
+```bash
+# Vercel setup is included in the main setup script
+./scripts/setup-dev.sh  # Choose 'y' for both Supabase and Vercel setup
+
+# Or run Vercel setup separately:
+./scripts/vercel-management.sh setup
+```
+
+**What's automated:**
+- Vercel project creation and linking  
+- Environment variable synchronization with Supabase branches
+- Full-stack preview environments (PR + feature branches)
+- Production and development deployment configuration
 
 ### Step 5: Test Integration
 
@@ -237,29 +248,35 @@ CREATE INDEX idx_user_profiles_user_id ON user_profiles(user_id);
    ✅ Security scanning (PRs)
    ```
 
-2. **Preview Environments** (PRs only)
+2. **Full-Stack Preview Environments** (PRs and feature branches)
    ```yaml
-   ✅ Create Supabase preview branch
-   ✅ Apply database migrations
-   ✅ Deploy Edge Functions
-   ✅ Generate preview URLs
-   ✅ Add PR comments with links
+   ✅ Create Supabase preview branch (pr-{number})
+   ✅ Apply database migrations to preview branch
+   ✅ Deploy Edge Functions to preview environment
+   ✅ Deploy Vercel preview with branch-specific env vars
+   ✅ Run full-stack health checks (DB + API + Frontend)
+   ✅ Generate complete environment URLs (frontend + database)
+   ✅ Add detailed PR comments with testing instructions
    ```
 
-3. **Environment Deployment** (main/develop)
+3. **Full-Stack Environment Deployment** (main/develop)
    ```yaml
-   ✅ Deploy to target environment
-   ✅ Run database migrations
-   ✅ Deploy functions
-   ✅ Health checks
-   ✅ Notifications
+   ✅ Deploy to Supabase target branch (production/development)
+   ✅ Run database migrations with rollback safety
+   ✅ Deploy Edge Functions to target environment
+   ✅ Deploy to Vercel with environment-specific variables
+   ✅ Coordinate Supabase + Vercel deployment timing
+   ✅ Full-stack health checks (database + frontend + functions)
+   ✅ Slack/notification with deployment URLs
    ```
 
-4. **Cleanup** (PR closed)
+4. **Full-Stack Cleanup** (PR closed)
    ```yaml
-   ✅ Delete preview branch
-   ✅ Clean up resources
-   ✅ Add cleanup confirmation
+   ✅ Delete Supabase preview branch and data
+   ✅ Cleanup Vercel preview deployments (automatic)
+   ✅ Remove temporary environment variables
+   ✅ Add cleanup confirmation comment with summary
+   ✅ Zero resource leakage - complete environment removal
    ```
 
 #### 🔧 Required GitHub Secrets
@@ -271,6 +288,11 @@ Set these in your repository settings:
 SUPABASE_PROJECT_REF=your-project-ref
 SUPABASE_ACCESS_TOKEN=sbp_your-token
 SUPABASE_ANON_KEY=your-anon-key
+
+# Vercel Configuration (for full-stack CI/CD)
+VERCEL_TOKEN=your-vercel-token
+VERCEL_ORG_ID=your-org-id          # From .vercel/project.json
+VERCEL_PROJECT_ID=your-project-id  # From .vercel/project.json
 
 # Optional: Notifications
 SLACK_WEBHOOK_URL=https://hooks.slack.com/...
@@ -439,14 +461,18 @@ npm run lint:fix                     # Fix linting issues
 
 #### 1. **GitHub Actions Failing**
 ```bash
-# Check GitHub Secrets are set:
+# Check ALL GitHub Secrets are set:
 - SUPABASE_PROJECT_REF
 - SUPABASE_ACCESS_TOKEN  
 - SUPABASE_ANON_KEY
+- VERCEL_TOKEN          # For full-stack deployments
+- VERCEL_ORG_ID         # From .vercel/project.json
+- VERCEL_PROJECT_ID     # From .vercel/project.json
 
-# Verify Supabase CLI version in workflow
+# Verify CLI versions in workflow
 env:
   SUPABASE_CLI_VERSION: 'latest'
+  VERCEL_CLI_VERSION: 'latest'
 ```
 
 #### 2. **Supabase Branch Not Creating**
@@ -495,42 +521,84 @@ npm run dev
 cat .env.local
 ```
 
+#### 6. **Vercel Deployment Issues**
+```bash
+# Check Vercel project linking:
+cat .vercel/project.json  # Should contain orgId and projectId
+
+# Test Vercel authentication:
+./scripts/vercel-management.sh list
+
+# Manual deployment test:
+vercel --token $VERCEL_TOKEN
+
+# Environment variable issues:
+./scripts/vercel-management.sh sync-env preview
+
+# Check deployment logs:
+vercel logs --token $VERCEL_TOKEN
+```
+
+#### 7. **Full-Stack Preview Environment Issues**
+```bash
+# Check if both environments were created:
+# 1. Supabase branch: supabase branches list
+# 2. Vercel deployment: Check GitHub Actions logs
+
+# Manual full-stack setup:
+supabase branches create pr-123 --project-ref YOUR-REF
+./scripts/vercel-management.sh deploy preview
+
+# Health check both services:
+curl https://pr-123-YOUR-REF.supabase.co/rest/v1/
+curl https://your-preview-url.vercel.app/api/health
+```
+
 ### 📞 Getting Help
 
-#### Check Pipeline Status
+#### Check Full-Stack Pipeline Status
 1. **GitHub Actions**: Repository → Actions tab
-2. **Supabase Logs**: Dashboard → Logs section
-3. **Branch Status**: `supabase branches list`
+2. **Supabase Logs**: Dashboard → Logs section  
+3. **Vercel Deployments**: Dashboard → Deployments tab
+4. **Branch Status**: `supabase branches list`
+5. **Vercel Status**: `./scripts/vercel-management.sh list`
 
 #### Debug Commands
 ```bash
-# Verbose debugging
+# Supabase debugging
 supabase --debug db push --branch development
 supabase --debug branches create test-branch
 
-# Check connectivity  
+# Vercel debugging  
+vercel --debug --token $VERCEL_TOKEN
+./scripts/vercel-management.sh list
+
+# Full-stack connectivity tests
 supabase status
 curl -H "apikey: YOUR-ANON-KEY" https://YOUR-REF.supabase.co/rest/v1/
+curl https://your-deployment.vercel.app/api/health
 
-# Validate migrations
+# Database & migration validation
 supabase migration list
 supabase db diff --file=check_schema
 ```
 
 #### Support Resources
 - **Supabase Docs**: https://supabase.com/docs
+- **Vercel Docs**: https://vercel.com/docs
 - **GitHub Actions**: https://docs.github.com/en/actions  
 - **Project Issues**: Create an issue in this repository
 
 ## 🚦 Current Status
 
-- ✅ **Documentation consolidated** (single source of truth)
-- ✅ **GitHub integration complete** (webhook handlers + test interface)
-- ✅ **Professional CI/CD** (GitHub Actions workflow)  
-- ✅ **Cost-optimized architecture** (50% savings with Supabase branches)
-- ✅ **2025 best practices** (Supabase Branching 2.0 + modern deployment)
+- ✅ **Full-Stack CI/CD Pipeline** (Supabase + Vercel integrated deployment)
+- ✅ **Automated Environment Management** (preview, development, production)
+- ✅ **GitHub Integration** (webhook handlers + test interface)
+- ✅ **Cost-Optimized Architecture** (50% savings with Supabase branches vs dual projects)
+- ✅ **Professional DevOps** (automated setup scripts + health checks)
+- ✅ **2025 Best Practices** (Supabase Branching 2.0 + serverless deployment)
 
-**Ready for development!** 🎉
+**Ready for full-stack development!** 🚀
 
 ## 🆘 Getting Help
 
@@ -541,21 +609,23 @@ supabase db diff --file=check_schema
 4. **Environment variables missing**: Verify setup in `docs/development/environments.md`
 
 ### Troubleshooting Steps
-1. Check if all services are linked: `supabase status`, `vercel whoami`
-2. Verify environment variables: `vercel env pull .env.local`
-3. Test GitHub integration: `open test-interface.html`
-4. View logs: Vercel dashboard, Supabase logs
+1. **Check service connections**: `supabase status`, `./scripts/vercel-management.sh list`
+2. **Verify environment setup**: `./scripts/vercel-management.sh sync-env preview`
+3. **Test GitHub integration**: `open test-interface.html`
+4. **Check logs**: GitHub Actions, Vercel dashboard, Supabase logs
+5. **Test full-stack preview**: Create test PR and verify both database + frontend deploy
 
 ## 🎯 Success Criteria
 
 **Phase 1 Complete When**:
-- ✅ GitHub App installs successfully
-- ✅ Webhook events are received and logged
-- ✅ Can read/write files via test interface
-- ✅ Vercel deployments work for both environments
-- ✅ Database migrations work properly
+- ✅ **GitHub App** installs successfully and receives webhook events
+- ✅ **Database Integration** migrations work across all branches (main/develop/preview)
+- ✅ **Frontend Deployment** Vercel deploys to production, development, and preview environments
+- ✅ **Full-Stack Preview Environments** PRs create complete isolated environments with both database branches and frontend deployments
+- ✅ **CI/CD Pipeline** automatically coordinates Supabase + Vercel deployments
+- ✅ **Environment Cleanup** preview environments are automatically cleaned up on PR close
 
-**Ready for Phase 2**: Next.js application development
+**Ready for Phase 2**: Next.js application development with complete DevOps pipeline
 
 ---
 

@@ -53,6 +53,11 @@ check_prerequisites() {
         exit 1
     fi
     
+    # Check Vercel CLI (recommended for full-stack setup)
+    if ! command -v vercel &> /dev/null; then
+        print_warning "Vercel CLI not found. Install with: npm i -g vercel (recommended for full-stack deployment)"
+    fi
+    
     # Check gh CLI (optional but recommended)
     if ! command -v gh &> /dev/null; then
         print_warning "GitHub CLI not found. Install with: brew install gh (recommended)"
@@ -269,6 +274,66 @@ setup_github_integration() {
     print_success "GitHub integration setup completed!"
 }
 
+# Setup Vercel Integration
+setup_vercel_integration() {
+    print_status "Setting up Vercel integration..."
+    
+    # Check if Vercel CLI is installed
+    if ! command -v vercel &> /dev/null; then
+        print_warning "Vercel CLI not installed. Installing globally..."
+        npm install -g vercel
+        print_success "Vercel CLI installed"
+    fi
+    
+    echo ""
+    print_status "🌐 Vercel Integration Setup"
+    echo "We'll set up Vercel for full-stack deployment alongside Supabase."
+    echo ""
+    
+    read -p "Do you want to set up Vercel integration now? (y/n): " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        
+        print_status "Running Vercel setup script..."
+        if [ -f "scripts/vercel-management.sh" ]; then
+            chmod +x scripts/vercel-management.sh
+            ./scripts/vercel-management.sh setup
+            
+            echo ""
+            print_status "Setting up environment variables for Vercel..."
+            ./scripts/vercel-management.sh sync-env production $PROJECT_REF
+            ./scripts/vercel-management.sh sync-env preview $PROJECT_REF
+            
+            print_success "Vercel integration setup completed!"
+            
+        else
+            print_warning "Vercel management script not found. Manual setup required:"
+            echo ""
+            echo "Manual Vercel setup steps:"
+            echo "1. Run: vercel"
+            echo "2. Link your GitHub repository"
+            echo "3. Set environment variables:"
+            echo "   • NEXT_PUBLIC_SUPABASE_URL (environment-specific)"
+            echo "   • NEXT_PUBLIC_SUPABASE_ANON_KEY"
+            echo "4. Configure deployment settings in Vercel dashboard"
+        fi
+        
+        echo ""
+        print_status "GitHub Secrets to add for Vercel CI/CD:"
+        echo "• VERCEL_TOKEN=<your-vercel-token>"
+        echo "• VERCEL_ORG_ID=<from .vercel/project.json>"
+        echo "• VERCEL_PROJECT_ID=<from .vercel/project.json>"
+        echo ""
+        print_status "Get your Vercel token at: https://vercel.com/account/tokens"
+        
+    else
+        print_warning "Skipping Vercel integration. You can set this up later with:"
+        echo "./scripts/vercel-management.sh setup"
+    fi
+    
+    echo ""
+}
+
 # Deploy functions
 deploy_functions() {
     print_status "Deploying Supabase Edge Functions..."
@@ -314,16 +379,35 @@ final_instructions() {
     echo "1. Edit .env.local with your actual values"
     echo "2. Create GitHub Apps (dev and prod) following the documentation"
     echo "3. Set Supabase secrets with the commands shown above"
-    echo "4. Test the GitHub integration using test-interface.html"
-    echo "5. Start development with: npm run dev"
+    echo "4. Configure GitHub repository secrets for CI/CD"
+    echo "5. Test the full-stack integration using feature branch workflow"
+    echo "6. Start development with: npm run dev"
     echo ""
-    print_status "Useful commands:"
-    echo "• npm run dev                 # Start development server"
-    echo "• supabase functions deploy   # Deploy functions"
-    echo "• supabase db push           # Apply database changes"
-    echo "• supabase db reset          # Reset local database (dev only!)"
+    print_status "Full-Stack Development Commands:"
+    echo "• npm run dev                           # Start local development server"
+    echo "• supabase functions deploy             # Deploy Edge Functions"
+    echo "• supabase db push                     # Apply database changes"
+    echo "• supabase branches create <name>       # Create database branch"
+    echo "• ./scripts/vercel-management.sh setup  # Setup Vercel project"
+    echo "• ./scripts/vercel-management.sh deploy # Deploy to Vercel"
+    echo ""
+    print_status "CI/CD Pipeline Overview:"
+    echo "• Push to develop → Updates development database + Vercel preview"
+    echo "• Push to main → Updates production database + Vercel production"
+    echo "• Create PR → Creates isolated full-stack preview environment"
+    echo "• Feature branch → Creates temporary full-stack environment"
+    echo ""
+    print_status "GitHub Repository Secrets Required:"
+    echo "• SUPABASE_PROJECT_REF       # Your Supabase project reference"
+    echo "• SUPABASE_ACCESS_TOKEN      # Supabase management API token" 
+    echo "• SUPABASE_ANON_KEY         # Supabase anonymous/public key"
+    echo "• VERCEL_TOKEN              # Vercel deployment token"
+    echo "• VERCEL_ORG_ID             # From .vercel/project.json"
+    echo "• VERCEL_PROJECT_ID         # From .vercel/project.json"
     echo ""
     print_status "Documentation:"
+    echo "• Feature Development: CI-CD-QUICK-REFERENCE.md"
+    echo "• Claude Guidelines: CLAUDE.md"
     echo "• Implementation Plan: docs/Implementation-Plan.md"
     echo "• Environment Setup: docs/development/environments.md"
     echo "• GitHub Integration: docs/github-integration/README.md"
@@ -348,6 +432,9 @@ main() {
         setup_supabase
         deploy_functions
         set_secrets
+        
+        # Setup Vercel integration after Supabase
+        setup_vercel_integration
     else
         print_warning "Skipping Supabase setup. Run this script again or follow manual setup."
     fi
